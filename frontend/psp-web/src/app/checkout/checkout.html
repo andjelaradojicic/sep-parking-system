@@ -1,0 +1,31 @@
+<main class="checkout">
+  @if (error(); as message) {
+    <section class="card">
+      <h1>Payment unavailable</h1>
+      <p class="message">{{ message }}</p>
+    </section>
+  } @else if (checkout(); as c) {
+    <section class="card">
+      <p class="merchant">{{ c.merchantName }}</p>
+      <h1 class="amount">{{ c.amount | currency: c.currency : 'code' : '1.2-2' }}</h1>
+      @if (c.description) {
+        <p class="description">{{ c.description }}</p>
+      }
+
+      @if (secondsLeft() > 0) {
+        <p class="timer">Time left to pay: <strong>{{ timeLeft() }}</strong></p>
+
+        <h2>Choose a payment method</h2>
+        <div class="methods">
+          @for (method of c.availableMethods; track method.code) {
+            <button type="button" disabled [title]="'Coming soon'">{{ method.name }}</button>
+          }
+        </div>
+      } @else {
+        <p class="message">This payment has expired. Please start the purchase again.</p>
+      }
+    </section>
+  } @else {
+    <p class="loading">Loading payment…</p>
+  }
+</main>
