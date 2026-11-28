@@ -36,6 +36,7 @@ builder.Services.AddAuthentication()
     .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthenticationHandler.SchemeName, null);
 
 builder.Services.AddScoped<TransactionService>();
+builder.Services.AddScoped<CheckoutService>();
 
 var app = builder.Build();
 
