@@ -1,9 +1,13 @@
 using DotNetEnv.Configuration;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Psp.Api.Auth;
 using Psp.Api.Data;
+using Psp.Api.Domain;
 using Psp.Api.OpenApi;
 using Psp.Api.Services;
 using Scalar.AspNetCore;
@@ -21,7 +25,9 @@ builder.Services.AddControllers(o =>
     o.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()));
 builder.Services.AddSepProblemDetails();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi(o => o.AddDocumentTransformer<ApiKeySecuritySchemeTransformer>());
+builder.Services.AddOpenApi(o => o
+    .AddDocumentTransformer<ApiKeySecuritySchemeTransformer>()
+    .AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 builder.Services.AddDbContext<PspDbContext>(o => o
     .UseNpgsql(builder.Configuration.GetConnectionString("Default"))
@@ -32,11 +38,29 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .AllowAnyHeader()
     .AllowAnyMethod()));
 
-builder.Services.AddAuthentication()
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =>
+    {
+        o.MapInboundClaims = false;
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = JwtTokenService.SigningKey(builder.Configuration),
+            NameClaimType = "name",
+            RoleClaimType = "role",
+            ClockSkew = TimeSpan.FromSeconds(30),
+        };
+    })
     .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthenticationHandler.SchemeName, null);
+
+builder.Services.AddSingleton<JwtTokenService>();
+builder.Services.AddSingleton<IPasswordHasher<Admin>, PasswordHasher<Admin>>();
+builder.Services.AddSingleton<IPasswordHasher<Merchant>, PasswordHasher<Merchant>>();
 
 builder.Services.AddScoped<TransactionService>();
 builder.Services.AddScoped<CheckoutService>();
+builder.Services.AddScoped<AuthService>();
 
 var app = builder.Build();
 

@@ -8,6 +8,8 @@ public class Merchant
     public required string Email { get; set; }
 
     public required string ApiKeyHash { get; set; }
+    public required string PasswordHash { get; set; }
+    public bool MustChangePassword { get; set; }
 
     public required string SuccessUrl { get; set; }
     public required string FailedUrl { get; set; }
