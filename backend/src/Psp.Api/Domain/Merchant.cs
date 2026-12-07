@@ -14,6 +14,7 @@ public class Merchant
     public required string SuccessUrl { get; set; }
     public required string FailedUrl { get; set; }
     public required string ErrorUrl { get; set; }
+    public string? NotificationUrl { get; set; }
 
     public bool IsActive { get; set; }
     public DateTimeOffset CreatedAt { get; set; }

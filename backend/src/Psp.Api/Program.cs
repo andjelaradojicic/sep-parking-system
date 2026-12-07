@@ -66,6 +66,7 @@ builder.Services.AddScoped<TransactionService>();
 builder.Services.AddScoped<CheckoutService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AdminService>();
+builder.Services.AddScoped<MerchantService>();
 builder.Services.AddScoped<PaymentMethodProviderRegistry>();
 
 var app = builder.Build();
