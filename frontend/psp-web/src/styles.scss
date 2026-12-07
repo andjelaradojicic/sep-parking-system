@@ -1,1 +1,83 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* Shared layout for the dashboard pages (admin and merchant portal). */
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 16px;
+  font-family: system-ui, sans-serif;
+}
+
+.page.narrow {
+  max-width: 420px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.panel {
+  margin-bottom: 24px;
+  padding: 24px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+}
+
+.panel form {
+  display: grid;
+  gap: 12px;
+}
+
+.panel label {
+  display: grid;
+  gap: 4px;
+}
+
+.panel label.check {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.panel input:not([type='checkbox']) {
+  padding: 8px;
+  font-size: 1rem;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+}
+
+.panel button {
+  padding: 6px 12px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  background: #f5f5f5;
+  cursor: pointer;
+}
+
+.panel button.primary {
+  padding: 10px 16px;
+  border-color: #1f4e79;
+  background: #1f4e79;
+  color: #fff;
+}
+
+.panel button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #1f4e79;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.error {
+  margin: 0;
+  color: #a00;
+}

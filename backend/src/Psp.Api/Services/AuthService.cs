@@ -16,7 +16,7 @@ public class AuthService(
 {
     public async Task<LoginResponse> LoginAdminAsync(AdminLoginRequest request, CancellationToken ct)
     {
-        var admin = await db.Admins.AsNoTracking().FirstOrDefaultAsync(a => a.Username == request.Username, ct);
+        var admin = await db.Admins.AsNoTracking().FirstOrDefaultAsync(a => a.Username == request.Username, ct); 
         if (admin is null || !IsValid(adminHasher.VerifyHashedPassword(admin, admin.PasswordHash, request.Password)))
             throw InvalidCredentials();
 

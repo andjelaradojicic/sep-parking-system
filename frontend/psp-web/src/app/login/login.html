@@ -1,0 +1,19 @@
+<main class="page narrow">
+  <section class="panel">
+    <h1>{{ role() === 'SuperAdmin' ? 'PSP administration' : 'Merchant portal' }}</h1>
+    <form (ngSubmit)="submit()">
+      <label>
+        {{ role() === 'SuperAdmin' ? 'Username' : 'Merchant ID' }}
+        <input name="username" [(ngModel)]="username" required autocomplete="username" />
+      </label>
+      <label>
+        Password
+        <input name="password" type="password" [(ngModel)]="password" required autocomplete="current-password" />
+      </label>
+      @if (error(); as message) {
+        <p class="error">{{ message }}</p>
+      }
+      <button type="submit" class="primary" [disabled]="busy() || !username || !password">Sign in</button>
+    </form>
+  </section>
+</main>

@@ -1,0 +1,110 @@
+<main class="page">
+  <header class="topbar">
+    <h1>Merchants</h1>
+    <span>{{ auth.session()?.name }} · <button type="button" class="link" (click)="auth.logout()">Sign out</button></span>
+  </header>
+
+  @if (created(); as c) {
+    <section class="panel credentials">
+      <h2>Merchant registered</h2>
+      <p class="warning">
+        Copy these credentials now and hand them to the merchant. They are shown only once and cannot be retrieved later.
+      </p>
+      <dl>
+        @for (field of [
+          { label: 'Merchant ID', value: c.merchantId },
+          { label: 'Initial password', value: c.initialPassword },
+          { label: 'API key', value: c.apiKey }
+        ]; track field.label) {
+          <dt>{{ field.label }}</dt>
+          <dd>
+            <code>{{ field.value }}</code>
+            <button type="button" class="copy" [title]="'Copy ' + field.label" (click)="copy(field.label, field.value)">
+              @if (copied() === field.label) {
+                <span>Copied</span>
+              } @else {
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
+                  <path d="M5 15V5a2 2 0 0 1 2-2h8" fill="none" stroke="currentColor" stroke-width="2" />
+                </svg>
+              }
+            </button>
+          </dd>
+        }
+      </dl>
+      <button type="button" class="primary" (click)="created.set(null)">I have saved the credentials</button>
+    </section>
+  }
+
+  @if (error(); as message) {
+    <p class="error">{{ message }}</p>
+  }
+
+  <section class="panel">
+    <table>
+      <thead>
+        <tr><th>Merchant ID</th><th>Name</th><th>Email</th><th>Payment methods</th><th>Created</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (m of merchants(); track m.merchantId) {
+          <tr>
+            <td><code>{{ m.merchantId }}</code></td>
+            <td>{{ m.name }}</td>
+            <td>{{ m.email }}</td>
+            <td>
+              @if (editing() === m.merchantId) {
+                @for (method of methods(); track method.code) {
+                  <label class="check">
+                    <input type="checkbox" [checked]="editCodes.has(method.code)"
+                           [disabled]="!method.isAvailable" (change)="toggle(editCodes, method.code)" />
+                    {{ method.name }}
+                  </label>
+                }
+                @if (editError(); as message) {
+                  <p class="error">{{ message }}</p>
+                }
+              } @else {
+                @for (pm of m.paymentMethods; track pm.code) {
+                  <span class="tag" [class.inactive]="!pm.isActive" [title]="pm.isActive ? 'Active' : 'Deactivated by the merchant'">
+                    {{ pm.name }}
+                  </span>
+                }
+              }
+            </td>
+            <td>{{ m.createdAt | date: 'dd.MM.yyyy.' }}</td>
+            <td class="actions">
+              @if (editing() === m.merchantId) {
+                <button type="button" class="primary" [disabled]="editCodes.size === 0" (click)="saveEdit(m.merchantId)">Save</button>
+                <button type="button" (click)="editing.set(null)">Cancel</button>
+              } @else {
+                <button type="button" (click)="startEdit(m)">Edit methods</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Register merchant</h2>
+    <form (ngSubmit)="create()">
+      <label>Name <input name="name" [(ngModel)]="name" required maxlength="200" /></label>
+      <label>Email <input name="email" type="email" [(ngModel)]="email" required maxlength="254" /></label>
+      <fieldset>
+        <legend>Payment methods</legend>
+        @for (method of methods(); track method.code) {
+          <label class="check">
+            <input type="checkbox" [checked]="newCodes.has(method.code)"
+                   [disabled]="!method.isAvailable" (change)="toggle(newCodes, method.code)" />
+            {{ method.name }}
+          </label>
+        }
+      </fieldset>
+      @if (createError(); as message) {
+        <p class="error">{{ message }}</p>
+      }
+      <button type="submit" class="primary" [disabled]="!name || !email || newCodes.size === 0">Register</button>
+    </form>
+  </section>
+</main>

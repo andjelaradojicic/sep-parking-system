@@ -20,6 +20,7 @@ public class AuthController(AuthService auth) : ControllerBase
 
     [HttpPost("merchant/change-password")]
     [Authorize(Roles = Roles.Merchant)]
+    [AllowWhilePasswordChangeRequired]
     public async Task<IActionResult> ChangeMerchantPassword(ChangePasswordRequest request, CancellationToken ct)
     {
         await auth.ChangeMerchantPasswordAsync(Guid.Parse(User.FindFirst("sub")!.Value), request, ct);

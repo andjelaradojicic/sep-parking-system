@@ -9,6 +9,7 @@ using Psp.Api.Auth;
 using Psp.Api.Data;
 using Psp.Api.Domain;
 using Psp.Api.OpenApi;
+using Psp.Api.Payments;
 using Psp.Api.Services;
 using Scalar.AspNetCore;
 using Sep.Shared.Errors;
@@ -22,7 +23,10 @@ builder.Configuration.AddDotNetEnv(
 // Add services to the container.
 
 builder.Services.AddControllers(o =>
-    o.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()));
+{
+    o.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
+    o.Filters.Add<PasswordChangeRequiredFilter>();
+});
 builder.Services.AddSepProblemDetails();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi(o => o
@@ -61,6 +65,8 @@ builder.Services.AddSingleton<IPasswordHasher<Merchant>, PasswordHasher<Merchant
 builder.Services.AddScoped<TransactionService>();
 builder.Services.AddScoped<CheckoutService>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<AdminService>();
+builder.Services.AddScoped<PaymentMethodProviderRegistry>();
 
 var app = builder.Build();
 
