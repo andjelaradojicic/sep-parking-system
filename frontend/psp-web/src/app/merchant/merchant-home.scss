@@ -1,0 +1,46 @@
+.page {
+  max-width: 720px;
+}
+
+.profile {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.profile dt {
+  color: #555;
+}
+
+.profile dd {
+  margin: 0;
+}
+
+.saved {
+  margin: 0;
+  color: #1a7f37;
+}
+
+.methods {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.methods li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.state {
+  color: #777;
+}
+
+.state.on {
+  color: #1a7f37;
+  font-weight: 600;
+}

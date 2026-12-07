@@ -1,0 +1,69 @@
+<main class="page">
+  <header class="topbar">
+    <h1>Merchant portal</h1>
+    <span>{{ auth.session()?.name }} · <button type="button" class="link" (click)="auth.logout()">Sign out</button></span>
+  </header>
+
+  @if (profile(); as p) {
+    <section class="panel">
+      <h2>Profile</h2>
+      <dl class="profile">
+        <dt>Merchant ID</dt><dd><code>{{ p.merchantId }}</code></dd>
+        <dt>Name</dt><dd>{{ p.name }}</dd>
+        <dt>Email</dt><dd>{{ p.email }}</dd>
+      </dl>
+    </section>
+  }
+
+  <section class="panel">
+    <h2>Redirect URLs</h2>
+    <p>After a payment the customer is sent back to one of these pages. Only absolute <code>https</code> URLs are accepted.</p>
+    <form (ngSubmit)="saveUrls()">
+      <label>
+        Success URL
+        <input name="successUrl" type="url" [(ngModel)]="urls.successUrl" required placeholder="https://" />
+      </label>
+      <label>
+        Failed URL
+        <input name="failedUrl" type="url" [(ngModel)]="urls.failedUrl" required placeholder="https://" />
+      </label>
+      <label>
+        Error URL
+        <input name="errorUrl" type="url" [(ngModel)]="urls.errorUrl" required placeholder="https://" />
+      </label>
+      <label>
+        Notification URL (optional)
+        <input name="notificationUrl" type="url" [(ngModel)]="urls.notificationUrl" placeholder="https://" />
+      </label>
+      @if (urlsError(); as message) {
+        <p class="error">{{ message }}</p>
+      }
+      @if (urlsSaved()) {
+        <p class="saved">Saved.</p>
+      }
+      <button type="submit" class="primary" [disabled]="!urls.successUrl || !urls.failedUrl || !urls.errorUrl">
+        Save URLs
+      </button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Payment methods</h2>
+    <p>Methods your subscription includes. At least one must stay active.</p>
+    <ul class="methods">
+      @for (m of methods(); track m.code) {
+        <li>
+          <label class="check">
+            <input type="checkbox" [checked]="m.isActive" [disabled]="busyCode() === m.code"
+                   (change)="toggle(m, $any($event.target))" />
+            {{ m.name }} <code>{{ m.code }}</code>
+          </label>
+          <span class="state" [class.on]="m.isActive">{{ m.isActive ? 'Active' : 'Inactive' }}</span>
+        </li>
+      }
+    </ul>
+    @if (methodsError(); as message) {
+      <p class="error">{{ message }}</p>
+    }
+  </section>
+</main>

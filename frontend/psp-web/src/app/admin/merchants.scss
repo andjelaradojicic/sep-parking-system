@@ -1,0 +1,71 @@
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #eee;
+}
+
+.actions {
+  white-space: nowrap;
+}
+
+.actions button + button {
+  margin-left: 8px;
+}
+
+.tag {
+  display: inline-block;
+  margin: 0 6px 4px 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e6f2e6;
+}
+
+.tag.inactive {
+  background: #eee;
+  color: #777;
+  text-decoration: line-through;
+}
+
+.credentials {
+  border-color: #c90;
+  background: #fffbe8;
+}
+
+.warning {
+  font-weight: 600;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+}
+
+dd {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  word-break: break-all;
+}
+
+.panel button.copy {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 4px 6px;
+  font-size: 0.8rem;
+  color: #1f4e79;
+}
+
+fieldset {
+  border: none;
+  padding: 0;
+}

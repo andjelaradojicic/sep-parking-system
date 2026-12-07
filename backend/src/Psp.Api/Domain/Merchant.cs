@@ -8,10 +8,13 @@ public class Merchant
     public required string Email { get; set; }
 
     public required string ApiKeyHash { get; set; }
+    public required string PasswordHash { get; set; }
+    public bool MustChangePassword { get; set; }
 
     public required string SuccessUrl { get; set; }
     public required string FailedUrl { get; set; }
     public required string ErrorUrl { get; set; }
+    public string? NotificationUrl { get; set; }
 
     public bool IsActive { get; set; }
     public DateTimeOffset CreatedAt { get; set; }

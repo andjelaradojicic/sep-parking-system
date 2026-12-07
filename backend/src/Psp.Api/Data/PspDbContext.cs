@@ -9,6 +9,7 @@ public class PspDbContext(DbContextOptions<PspDbContext> options) : DbContext(op
     public DbSet<Merchant> Merchants => Set<Merchant>();
     public DbSet<MerchantPaymentMethod> MerchantPaymentMethods => Set<MerchantPaymentMethod>();
     public DbSet<PspTransaction> Transactions => Set<PspTransaction>();
+    public DbSet<Admin> Admins => Set<Admin>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PspDbContext).Assembly);

@@ -1,4 +1,65 @@
-@Psp.Api_HostAddress = http://localhost:5002
+@orderId = TEST-001
 
+# @name create
+POST {{HostAddress}}/api/transactions
+Content-Type: application/json
+X-Merchant-Id: {{merchantId}}
+X-Api-Key: {{apiKey}}
+
+{
+  "merchantOrderId": "{{orderId}}",
+  "merchantTimestamp": "{{$datetime iso8601}}",
+  "amount": 250.00,
+  "currency": "RSD",
+  "description": "Zone 1, 120 min"
+}
 
 ###
+
+POST {{HostAddress}}/api/transactions
+Content-Type: application/json
+X-Merchant-Id: {{merchantId}}
+X-Api-Key: {{apiKey}}
+
+{
+  "merchantOrderId": "{{orderId}}",
+  "merchantTimestamp": "{{$datetime iso8601}}",
+  "amount": 300.00,
+  "currency": "RSD"
+}
+
+###
+
+POST {{HostAddress}}/api/transactions
+Content-Type: application/json
+X-Merchant-Id: {{merchantId}}
+X-Api-Key: {{apiKey}}
+
+{}
+
+###
+
+POST {{HostAddress}}/api/transactions
+Content-Type: application/json
+X-Merchant-Id: {{merchantId}}
+X-Api-Key: wrong-key
+
+{}
+
+###
+
+GET {{HostAddress}}/api/transactions/{{create.response.body.$.transactionId}}
+X-Merchant-Id: {{merchantId}}
+X-Api-Key: {{apiKey}}
+
+###
+
+GET {{HostAddress}}/api/checkout/{{create.response.body.$.transactionId}}
+
+###
+
+GET {{HostAddress}}/api/checkout/{{create.response.body.$.transactionId}}/status
+
+###
+
+GET {{HostAddress}}/api/checkout/00000000-0000-0000-0000-000000000000

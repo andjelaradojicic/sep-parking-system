@@ -14,9 +14,11 @@ public class MerchantConfiguration : IEntityTypeConfiguration<Merchant>
         b.Property(x => x.Name).HasMaxLength(200);
         b.Property(x => x.Email).HasMaxLength(254);
         b.Property(x => x.ApiKeyHash).HasMaxLength(64);
+        b.Property(x => x.PasswordHash).HasMaxLength(200);
         b.Property(x => x.SuccessUrl).HasMaxLength(500);
         b.Property(x => x.FailedUrl).HasMaxLength(500);
         b.Property(x => x.ErrorUrl).HasMaxLength(500);
+        b.Property(x => x.NotificationUrl).HasMaxLength(500);
 
         b.HasIndex(x => x.MerchantId).IsUnique();
         b.HasIndex(x => x.Email).IsUnique();
