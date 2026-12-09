@@ -30,7 +30,7 @@ internal sealed class ParkingZoneConfiguration : IEntityTypeConfiguration<Parkin
             new ParkingZone
             {
                 Id = new Guid("befbad77-f110-4d3a-8059-d1ba3381e9f5"),
-                Name = "Zona 1 — Centar",
+                Name = "Extra zona — Centar",
                 Description = "Kratkotrajno parkiranje u centru.",
                 PricePerHour = 120m,
                 Currency = "RSD",
@@ -44,7 +44,7 @@ internal sealed class ParkingZoneConfiguration : IEntityTypeConfiguration<Parkin
             new ParkingZone
             {
                 Id = new Guid("3c792a11-1816-44e8-955d-f4f69ef4d9d0"),
-                Name = "Zona 2 — Širi centar",
+                Name = "Crvena zona",
                 Description = "Parkiranje u širem centru.",
                 PricePerHour = 80m,
                 Currency = "RSD",
@@ -58,7 +58,7 @@ internal sealed class ParkingZoneConfiguration : IEntityTypeConfiguration<Parkin
             new ParkingZone
             {
                 Id = new Guid("e859e3ca-0e77-44f8-9204-ad8b60fe3d7c"),
-                Name = "Zona 3 — Garaža",
+                Name = "Extra+ zona — Garaža",
                 Description = "Demo garaža sa cenom u evrima.",
                 PricePerHour = 2.50m,
                 Currency = "EUR",
@@ -67,6 +67,20 @@ internal sealed class ParkingZoneConfiguration : IEntityTypeConfiguration<Parkin
                 DurationStepMinutes = 15,
                 BillingStartTime = new TimeOnly(6, 0),
                 BillingEndTime = new TimeOnly(23, 0),
+                IsActive = true
+            },
+            new ParkingZone
+            {
+                Id = new Guid("a3c7122e-4260-4f23-b0be-42665bc4aa17"),
+                Name = "Plava zona",
+                Description = "Parkiranje van užeg centra.",
+                PricePerHour = 60m,
+                Currency = "RSD",
+                MinDurationMinutes = 30,
+                MaxDurationMinutes = 360,
+                DurationStepMinutes = 30,
+                BillingStartTime = new TimeOnly(8, 0),
+                BillingEndTime = new TimeOnly(20, 0),
                 IsActive = true
             });
     }

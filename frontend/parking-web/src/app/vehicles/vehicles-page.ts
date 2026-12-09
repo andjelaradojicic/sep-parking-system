@@ -70,7 +70,9 @@ export class VehiclesPage implements OnInit {
         if (error.status === 404) {
           this.vehicles.update(items => items.filter(item => item.id !== vehicle.id));
         } else {
-          this.error.set('Vozilo nije obrisano. Pokušaj ponovo.');
+          this.error.set(error.error?.code === 'VEHICLE_HAS_ORDERS'
+            ? 'Vozilo vezano za parking nalog ne može se obrisati.'
+            : 'Vozilo nije obrisano. Pokušaj ponovo.');
         }
       }
     });

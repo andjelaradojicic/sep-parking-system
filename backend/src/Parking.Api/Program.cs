@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Parking.Api.Auth;
 using Parking.Api.Data;
 using Parking.Api.Domain;
+using Parking.Api.Payments;
 using Parking.Api.Services;
 using Scalar.AspNetCore;
 using Sep.Shared.Errors;
@@ -35,6 +36,9 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<VehicleService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ParkingQuoteService>();
+builder.Services.AddScoped<ParkingOrderService>();
+builder.Services.AddHttpClient<PspClient>(client => client.Timeout = TimeSpan.FromSeconds(10))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
     {
