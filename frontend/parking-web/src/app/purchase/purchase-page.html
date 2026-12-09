@@ -1,0 +1,53 @@
+<h1>Kupovina parkinga</h1>
+
+@if (loading()) {
+  <p role="status">Učitavanje zona i vozila…</p>
+} @else if (loadFailed()) {
+  <p class="error" role="alert">Zone ili vozila trenutno nisu dostupni.</p>
+  <button type="button" (click)="load()">Pokušaj ponovo</button>
+} @else if (!availableZones().length) {
+  <p>Trenutno nema aktivnih zona.</p>
+} @else if (!vehicles().length) {
+  <p>Nemaš sačuvano vozilo. <a routerLink="/vehicles">Dodaj vozilo</a> da nastaviš.</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="requestQuote()" novalidate>
+    <fieldset [disabled]="busy()">
+      <label for="zone">Parking zona</label>
+      <select id="zone" formControlName="zoneId">
+        <option value="">Izaberi zonu</option>
+        @for (item of availableZones(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+
+      <label for="vehicle">Vozilo</label>
+      <select id="vehicle" formControlName="vehicleId">
+        <option value="">Izaberi vozilo</option>
+        @for (vehicle of vehicles(); track vehicle.id) {
+          <option [value]="vehicle.id">{{ vehicle.registrationNumber }}</option>
+        }
+      </select>
+
+      @if (zone(); as selected) {
+        <label for="duration">Trajanje (min)</label>
+        <input id="duration" type="number" formControlName="durationMinutes"
+          [min]="selected.minDurationMinutes" [max]="selected.maxDurationMinutes"
+          [step]="selected.durationStepMinutes" aria-describedby="duration-rules" />
+        <small id="duration-rules">
+          {{ selected.minDurationMinutes }}–{{ selected.maxDurationMinutes }} min · korak {{ selected.durationStepMinutes }} min
+        </small>
+        <small>
+          Naplata: {{ selected.billingStartTime.slice(0, 5) }}–{{ selected.billingEndTime.slice(0, 5) }}
+        </small>
+      }
+
+      <button type="submit">{{ busy() ? 'Računanje…' : 'Izračunaj cenu' }}</button>
+    </fieldset>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+    @if (result(); as quote) {
+      <p class="result" role="status">Cena: <strong>{{ money.format(quote.amount) }} {{ quote.currency }}</strong></p>
+    }
+  </form>
+}

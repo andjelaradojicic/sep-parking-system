@@ -20,6 +20,11 @@ export interface ParkingZone {
   billingEndTime: string;
 }
 
+export interface ParkingQuote {
+  amount: number;
+  currency: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ParkingDataService {
   private readonly http = inject(HttpClient);
@@ -27,6 +32,10 @@ export class ParkingDataService {
 
   listZones() {
     return this.http.get<ParkingZone[]>(`${this.api}/zones`);
+  }
+
+  quote(zoneId: string, durationMinutes: number) {
+    return this.http.post<ParkingQuote>(`${this.api}/parking/quote`, { zoneId, durationMinutes });
   }
 
   listVehicles() {

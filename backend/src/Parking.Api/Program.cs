@@ -33,6 +33,8 @@ builder.Services.AddSingleton(jwt);
 builder.Services.AddSingleton<IPasswordHasher<ParkingUser>, PasswordHasher<ParkingUser>>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<VehicleService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<ParkingQuoteService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
     {

@@ -75,5 +75,6 @@ Pokreni Angular iz foldera `frontend/parking-web` sa `npm start` i otvori
 `https://localhost:4201/register`. Napravi nalog, prijavi se i proveri da je
 `/sessions` dostupan. Posle odjave direktan odlazak na `/sessions` vodi na prijavu.
 Na `/zones` se bez prijave vide aktivne zone i pravila, a na `/vehicles`
-prijavljeni korisnik upravlja svojim vozilima. Kupovina, sesije, istorija i
-rezultat plaćanja za sada imaju samo rute.
+prijavljeni korisnik upravlja svojim vozilima. Na `/purchase` bira zonu, vozilo i
+trajanje, pa dobija cenu sa servera bez kreiranja naloga ili naplate.
+Sesije, istorija i rezultat plaćanja za sada imaju samo rute.
