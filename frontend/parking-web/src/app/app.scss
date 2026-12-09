@@ -1,0 +1,32 @@
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem 2rem;
+  padding: 1rem max(1rem, calc((100vw - 70rem) / 2));
+  background: white;
+  border-bottom: 1px solid #dce6ee;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.3rem;
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}
+
+nav .active {
+  font-weight: 700;
+}
+
+main {
+  width: min(100% - 2rem, 70rem);
+  margin: 1.5rem auto;
+}

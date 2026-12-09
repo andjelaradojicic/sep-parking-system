@@ -1,1 +1,29 @@
-/* You can add global styles to this file, and also import other style files */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f3f7fa;
+  color: #172b3c;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+a {
+  color: #125876;
+}
+
+button {
+  padding: .6rem 1rem;
+  border: 0;
+  border-radius: .45rem;
+  background: #125876;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .65;
+  cursor: wait;
+}

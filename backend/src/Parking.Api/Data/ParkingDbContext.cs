@@ -6,6 +6,7 @@ namespace Parking.Api.Data;
 public class ParkingDbContext(DbContextOptions<ParkingDbContext> options) : DbContext(options)
 {
     public DbSet<ParkingZone> ParkingZones => Set<ParkingZone>();
+    public DbSet<ParkingUser> Users => Set<ParkingUser>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

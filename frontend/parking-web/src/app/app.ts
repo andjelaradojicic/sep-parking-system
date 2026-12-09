@@ -1,23 +1,19 @@
-import { Component, inject, signal } from '@angular/core';
-import { JsonPipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { RouterOutlet } from '@angular/router';
-import { environment } from '../environments/environment';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from './auth/auth.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, JsonPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
 export class App {
-  private readonly http = inject(HttpClient);
-  protected readonly health = signal<unknown>(null);
+  protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
-  constructor() {
-    this.http.get(`${environment.apiUrl}/api/health`).subscribe({
-      next: r => this.health.set(r),
-      error: e => this.health.set({ error: e.message })
-    });
+  protected logout(): void {
+    this.auth.clearSession();
+    void this.router.navigate(['/login']);
   }
 }

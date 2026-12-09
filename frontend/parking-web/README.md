@@ -10,7 +10,7 @@ To start a local development server, run:
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Once the server is running, open `https://localhost:4201/`. The application will automatically reload whenever you modify any of the source files.
 
 ## Code scaffolding
 
@@ -57,3 +57,21 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Registracija i prijava (KT1)
+
+Iz foldera `backend` postavi lokalni ključ (jednom) i pokreni Parking API.
+Postojeći ključ ne treba menjati. Komande su za PowerShell:
+
+```powershell
+$bytes = New-Object byte[] 32
+$random = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$random.GetBytes($bytes)
+$random.Dispose()
+dotnet user-secrets set "Jwt:SigningKey" ([Convert]::ToBase64String($bytes)) --project src/Parking.Api
+dotnet run --project src/Parking.Api --launch-profile https
+```
+
+Pokreni Angular iz foldera `frontend/parking-web` sa `npm start` i otvori
+`https://localhost:4201/register`. Napravi nalog, prijavi se i proveri da je
+`/sessions` dostupan. Posle odjave direktan odlazak na `/sessions` vodi na prijavu.
+Zone, kupovina, sesije, istorija i rezultat plaćanja u ovoj celini imaju samo rute.

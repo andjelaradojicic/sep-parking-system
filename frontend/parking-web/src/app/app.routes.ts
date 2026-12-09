@@ -1,3 +1,24 @@
 import { Routes } from '@angular/router';
+import { requireAuth } from './auth/auth.guard';
+import { AuthPage } from './auth/auth-page';
+import { ParkingPage } from './parking-page';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'zones' },
+  { path: 'login', component: AuthPage },
+  { path: 'register', component: AuthPage, data: { register: true } },
+  { path: 'zones', component: ParkingPage, data: { title: 'Parking zone' } },
+  {
+    path: '',
+    canActivateChild: [requireAuth],
+    children: [
+      { path: 'purchase', component: ParkingPage, data: { title: 'Kupovina parkinga' } },
+      { path: 'sessions', component: ParkingPage, data: { title: 'Aktivne sesije' } },
+      { path: 'history', component: ParkingPage, data: { title: 'Istorija parkiranja' } },
+      { path: 'payment/success', component: ParkingPage, data: { title: 'Rezultat plaćanja' } },
+      { path: 'payment/failed', component: ParkingPage, data: { title: 'Rezultat plaćanja' } },
+      { path: 'payment/error', component: ParkingPage, data: { title: 'Rezultat plaćanja' } }
+    ]
+  },
+  { path: '**', redirectTo: 'zones' }
+];

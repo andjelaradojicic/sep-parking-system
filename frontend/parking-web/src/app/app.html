@@ -1,2 +1,17 @@
-<pre>{{ health() | json }}</pre>
-<router-outlet />
+<header>
+  <a class="brand" routerLink="/zones">Parking</a>
+  <nav aria-label="Glavna navigacija">
+    <a routerLink="/zones" routerLinkActive="active" ariaCurrentWhenActive="page">Zone</a>
+    @if (auth.session()) {
+      <a routerLink="/purchase" routerLinkActive="active" ariaCurrentWhenActive="page">Kupi parking</a>
+      <a routerLink="/sessions" routerLinkActive="active" ariaCurrentWhenActive="page">Sesije</a>
+      <a routerLink="/history" routerLinkActive="active" ariaCurrentWhenActive="page">Istorija</a>
+      <button type="button" (click)="logout()">Odjavi se</button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Prijava</a>
+    }
+  </nav>
+</header>
+<main>
+  <router-outlet />
+</main>

@@ -1,0 +1,38 @@
+.auth-card {
+  max-width: 440px;
+  margin: 2rem auto;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  background: white;
+  border: 1px solid #dce6ee;
+  border-radius: 1rem;
+}
+
+form {
+  display: grid;
+  gap: .5rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  padding: .75rem;
+  border: 1px solid #8297a8;
+  border-radius: .45rem;
+  font: inherit;
+}
+
+input[aria-invalid='true'] {
+  border-color: #a72432;
+}
+
+button {
+  margin-top: .75rem;
+}
+
+[role='alert'] {
+  color: #a72432;
+  margin: .25rem 0;
+}

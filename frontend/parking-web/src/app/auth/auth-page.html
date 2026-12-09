@@ -1,0 +1,39 @@
+<section class="auth-card">
+  <h1>{{ register ? 'Napravi nalog' : 'Prijavi se' }}</h1>
+  @if (!register && registered) {
+    <p role="status">Nalog je napravljen. Sada možeš da se prijaviš.</p>
+  }
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label for="email">Imejl adresa</label>
+    <input id="email" type="email" autocomplete="email" formControlName="email"
+      [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+      aria-describedby="email-message" />
+    <div id="email-message">
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <small>Unesi ispravnu imejl adresu.</small>
+      }
+    </div>
+
+    <label for="password">Lozinka</label>
+    <input id="password" type="password" [autocomplete]="register ? 'new-password' : 'current-password'"
+      formControlName="password" aria-describedby="password-message"
+      [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid" />
+    <div id="password-message">
+      @if (register) {
+        <small>Lozinka mora imati od 8 do 128 znakova.</small>
+      } @else if (form.controls.password.touched && form.controls.password.invalid) {
+        <small>Unesi lozinku (najviše 128 znakova).</small>
+      }
+    </div>
+
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    <button type="submit" [disabled]="busy()">{{ register ? 'Registruj se' : 'Prijavi se' }}</button>
+  </form>
+  @if (register) {
+    <p>Već imaš nalog? <a routerLink="/login">Prijavi se</a></p>
+  } @else {
+    <p>Nemaš nalog? <a routerLink="/register">Registruj se</a></p>
+  }
+</section>
