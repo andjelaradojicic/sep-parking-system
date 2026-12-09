@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { requireAuth } from './auth/auth.guard';
 import { AuthPage } from './auth/auth-page';
 import { ParkingPage } from './parking-page';
+import { PurchasePage } from './purchase/purchase-page';
 import { VehiclesPage } from './vehicles/vehicles-page';
 import { ZonesPage } from './zones/zones-page';
 
@@ -15,7 +16,7 @@ export const routes: Routes = [
     canActivateChild: [requireAuth],
     children: [
       { path: 'vehicles', component: VehiclesPage },
-      { path: 'purchase', component: ParkingPage, data: { title: 'Kupovina parkinga' } },
+      { path: 'purchase', component: PurchasePage },
       { path: 'sessions', component: ParkingPage, data: { title: 'Aktivne sesije' } },
       { path: 'history', component: ParkingPage, data: { title: 'Istorija parkiranja' } },
       { path: 'payment/success', component: ParkingPage, data: { title: 'Rezultat plaćanja' } },
