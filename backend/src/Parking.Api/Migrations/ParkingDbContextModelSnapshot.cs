@@ -164,6 +164,47 @@ namespace Parking.Api.Migrations
                             PricePerHour = 2.50m
                         });
                 });
+
+            modelBuilder.Entity("Parking.Api.Domain.Vehicle", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("RegistrationNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("registration_number");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_vehicles");
+
+                    b.HasIndex("UserId", "RegistrationNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_vehicles_user_id_registration_number");
+
+                    b.ToTable("vehicles", (string)null);
+                });
+
+            modelBuilder.Entity("Parking.Api.Domain.Vehicle", b =>
+                {
+                    b.HasOne("Parking.Api.Domain.ParkingUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_vehicles_users_user_id");
+                });
 #pragma warning restore 612, 618
         }
     }

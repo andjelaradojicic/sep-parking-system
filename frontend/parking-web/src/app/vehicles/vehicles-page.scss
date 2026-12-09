@@ -1,0 +1,39 @@
+form, .vehicles {
+  max-width: 38rem;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: .35rem;
+}
+
+input {
+  flex: 1 1 12rem;
+  border: 1px solid #8297a8;
+  border-radius: .45rem;
+  padding: .6rem .75rem;
+  font: inherit;
+}
+
+.vehicles {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem 1rem;
+  margin-bottom: .5rem;
+  background: white;
+  border: 1px solid #dce6ee;
+  border-radius: .6rem;
+}
+
+.error {
+  color: #a72432;
+}

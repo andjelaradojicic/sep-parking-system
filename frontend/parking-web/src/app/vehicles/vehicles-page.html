@@ -1,0 +1,32 @@
+<h1>Moja vozila</h1>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (loaded()) {
+  <form [formGroup]="form" (ngSubmit)="add()" novalidate>
+    <label for="registration">Registarska oznaka</label>
+    <div class="form-row">
+      <input id="registration" formControlName="registrationNumber" type="text" maxlength="100"
+        autocomplete="off" autocapitalize="characters" placeholder="BG 123-AB" />
+      <button type="submit" [disabled]="busy()">Dodaj vozilo</button>
+    </div>
+  </form>
+
+  <ul class="vehicles">
+    @for (vehicle of vehicles(); track vehicle.id) {
+      <li>
+        <strong>{{ vehicle.registrationNumber }}</strong>
+        <button type="button" [disabled]="busy()"
+          [attr.aria-label]="'Obriši ' + vehicle.registrationNumber" (click)="remove(vehicle)">Obriši</button>
+      </li>
+    } @empty {
+      <li>Još nemaš sačuvanih vozila.</li>
+    }
+  </ul>
+} @else if (busy()) {
+  <p role="status">Učitavanje vozila…</p>
+} @else {
+  <button type="button" (click)="load()">Pokušaj ponovo</button>
+}

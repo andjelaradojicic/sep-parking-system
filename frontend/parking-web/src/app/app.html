@@ -3,6 +3,7 @@
   <nav aria-label="Glavna navigacija">
     <a routerLink="/zones" routerLinkActive="active" ariaCurrentWhenActive="page">Zone</a>
     @if (auth.session()) {
+      <a routerLink="/vehicles" routerLinkActive="active" ariaCurrentWhenActive="page">Moja vozila</a>
       <a routerLink="/purchase" routerLinkActive="active" ariaCurrentWhenActive="page">Kupi parking</a>
       <a routerLink="/sessions" routerLinkActive="active" ariaCurrentWhenActive="page">Sesije</a>
       <a routerLink="/history" routerLinkActive="active" ariaCurrentWhenActive="page">Istorija</a>

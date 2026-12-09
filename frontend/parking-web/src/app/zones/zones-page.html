@@ -1,0 +1,28 @@
+<h1>Parking zone</h1>
+
+@if (loading()) {
+  <p role="status">Učitavanje zona…</p>
+} @else if (unavailable()) {
+  <p role="alert">Parking zone trenutno nisu dostupne.</p>
+  <button type="button" (click)="load()">Pokušaj ponovo</button>
+} @else {
+  <div class="zones">
+    @for (zone of zones(); track zone.id) {
+      <article>
+        <h2>{{ zone.name }}</h2>
+        <p>{{ zone.description }}</p>
+        <p class="price">{{ amount.format(zone.pricePerHour) }} {{ zone.currency }} / sat</p>
+        <dl>
+          <dt>Trajanje</dt>
+          <dd>{{ zone.minDurationMinutes }}–{{ zone.maxDurationMinutes }} min</dd>
+          <dt>Korak</dt>
+          <dd>{{ zone.durationStepMinutes }} min</dd>
+          <dt>Vreme naplate</dt>
+          <dd>{{ zone.billingStartTime.slice(0, 5) }}–{{ zone.billingEndTime.slice(0, 5) }}</dd>
+        </dl>
+      </article>
+    } @empty {
+      <p>Trenutno nema aktivnih zona.</p>
+    }
+  </div>
+}

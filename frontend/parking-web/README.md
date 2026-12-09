@@ -74,4 +74,6 @@ dotnet run --project src/Parking.Api --launch-profile https
 Pokreni Angular iz foldera `frontend/parking-web` sa `npm start` i otvori
 `https://localhost:4201/register`. Napravi nalog, prijavi se i proveri da je
 `/sessions` dostupan. Posle odjave direktan odlazak na `/sessions` vodi na prijavu.
-Zone, kupovina, sesije, istorija i rezultat plaćanja u ovoj celini imaju samo rute.
+Na `/zones` se bez prijave vide aktivne zone i pravila, a na `/vehicles`
+prijavljeni korisnik upravlja svojim vozilima. Kupovina, sesije, istorija i
+rezultat plaćanja za sada imaju samo rute.
