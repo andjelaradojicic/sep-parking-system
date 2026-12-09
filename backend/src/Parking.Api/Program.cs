@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Parking.Api.Auth;
 using Parking.Api.Data;
 using Parking.Api.Domain;
+using Parking.Api.Services;
 using Scalar.AspNetCore;
 using Sep.Shared.Errors;
 
@@ -31,6 +32,7 @@ var jwt = new ParkingJwt(builder.Configuration);
 builder.Services.AddSingleton(jwt);
 builder.Services.AddSingleton<IPasswordHasher<ParkingUser>, PasswordHasher<ParkingUser>>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<VehicleService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
     {
