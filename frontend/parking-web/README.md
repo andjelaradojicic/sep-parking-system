@@ -75,6 +75,23 @@ Pokreni Angular iz foldera `frontend/parking-web` sa `npm start` i otvori
 `https://localhost:4201/register`. Napravi nalog, prijavi se i proveri da je
 `/sessions` dostupan. Posle odjave direktan odlazak na `/sessions` vodi na prijavu.
 Na `/zones` se bez prijave vide aktivne zone i pravila, a na `/vehicles`
-prijavljeni korisnik upravlja svojim vozilima. Na `/purchase` bira zonu, vozilo i
-trajanje, pa dobija cenu sa servera bez kreiranja naloga ili naplate.
+prijavljeni korisnik upravlja svojim vozilima.
 Sesije, istorija i rezultat plaćanja za sada imaju samo rute.
+
+## Parking nalog i PSP checkout
+
+Pokreni i PSP API i PSP web. Za lokalnog seed trgovca `MRC-PARKING-01`,
+postavi sledeće vrednosti iz foldera `backend` (ne commit-uj ključ):
+
+```powershell
+dotnet user-secrets set "Psp:MerchantId" "MRC-PARKING-01" --project src/Parking.Api
+dotnet user-secrets set "Psp:ApiKey" "<API ključ parking trgovca>" --project src/Parking.Api
+```
+
+Vrednost za seed trgovca je `Seed__ParkingApiKey` iz konfiguracije PSP-a.
+Lokalni launch profili postavljaju `Psp__BaseUrl=https://localhost:7002`.
+Ako pokrećeš Parking API bez launch profila, postavi `Psp__BaseUrl` u okruženju procesa.
+
+Na `/purchase` izaberi zonu, vozilo i trajanje, izračunaj cenu i klikni
+**Idi na plaćanje**. Ako PSP nije dostupan, ponovi klik sa istim izborom.
+Preusmeravanje na checkout ne aktivira parking sesiju.

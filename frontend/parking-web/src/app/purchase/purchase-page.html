@@ -11,7 +11,7 @@
   <p>Nemaš sačuvano vozilo. <a routerLink="/vehicles">Dodaj vozilo</a> da nastaviš.</p>
 } @else {
   <form [formGroup]="form" (ngSubmit)="requestQuote()" novalidate>
-    <fieldset [disabled]="busy()">
+    <fieldset [disabled]="busy() || sendingOrder()">
       <label for="zone">Parking zona</label>
       <select id="zone" formControlName="zoneId">
         <option value="">Izaberi zonu</option>
@@ -48,6 +48,9 @@
     }
     @if (result(); as quote) {
       <p class="result" role="status">Cena: <strong>{{ money.format(quote.amount) }} {{ quote.currency }}</strong></p>
+      <button type="button" (click)="startPayment()" [disabled]="sendingOrder()">
+        {{ sendingOrder() ? 'Otvaranje plaćanja…' : 'Idi na plaćanje' }}
+      </button>
     }
   </form>
 }

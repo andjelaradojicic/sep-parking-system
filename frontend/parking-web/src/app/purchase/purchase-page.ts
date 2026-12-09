@@ -4,7 +4,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
-import { ParkingDataService, ParkingQuote, ParkingZone, Vehicle } from '../parking-data.service';
+import { ParkingDataService, ParkingOrderRequest, ParkingQuote, ParkingZone, Vehicle } from '../parking-data.service';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
@@ -19,6 +19,7 @@ export class PurchasePage implements OnInit {
   protected readonly loading = signal(true);
   protected readonly loadFailed = signal(false);
   protected readonly busy = signal(false);
+  protected readonly sendingOrder = signal(false);
   protected readonly error = signal('');
   protected readonly result = signal<ParkingQuote | null>(null);
   protected readonly money = new Intl.NumberFormat('sr-Latn-RS', { minimumFractionDigits: 2 });
@@ -58,7 +59,7 @@ export class PurchasePage implements OnInit {
   }
 
   protected requestQuote(): void {
-    if (this.busy()) return;
+    if (this.busy() || this.sendingOrder()) return;
 
     const { zoneId, durationMinutes } = this.form.getRawValue();
     this.result.set(null);
@@ -78,6 +79,35 @@ export class PurchasePage implements OnInit {
             ? response.error.title
             : 'Cena trenutno nije dostupna. Pokušaj ponovo.'
         )
+      });
+  }
+
+  protected startPayment(): void {
+    if (!this.result() || this.busy() || this.sendingOrder()) return;
+
+    const { zoneId, vehicleId, durationMinutes } = this.form.getRawValue();
+    if (this.form.invalid || durationMinutes === null || !Number.isInteger(durationMinutes)) return;
+
+    const request: ParkingOrderRequest = { zoneId, vehicleId, durationMinutes };
+    const slot = `parking-web.order:${zoneId}:${vehicleId}:${durationMinutes}`;
+    const key = sessionStorage.getItem(slot) ?? crypto.randomUUID();
+    sessionStorage.setItem(slot, key);
+
+    this.error.set('');
+    this.sendingOrder.set(true);
+    this.parking.createOrder(request, key)
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.sendingOrder.set(false)))
+      .subscribe({
+        next: order => {
+          sessionStorage.removeItem(slot);
+          window.location.assign(order.checkoutUrl);
+        },
+        error: (response: HttpErrorResponse) => {
+          if (response.error?.code === 'ZONE_RULE_VIOLATION') this.result.set(null);
+          this.error.set(typeof response.error?.title === 'string' && response.error?.code
+            ? response.error.title
+            : 'Preusmeravanje na plaćanje nije uspelo. Pokušaj ponovo.');
+        }
       });
   }
 }

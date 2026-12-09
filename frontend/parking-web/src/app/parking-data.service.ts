@@ -25,6 +25,18 @@ export interface ParkingQuote {
   currency: string;
 }
 
+export interface ParkingOrderRequest {
+  zoneId: string;
+  vehicleId: string;
+  durationMinutes: number;
+}
+
+export interface ParkingOrder extends ParkingQuote {
+  orderId: string;
+  merchantOrderId: string;
+  checkoutUrl: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ParkingDataService {
   private readonly http = inject(HttpClient);
@@ -36,6 +48,12 @@ export class ParkingDataService {
 
   quote(zoneId: string, durationMinutes: number) {
     return this.http.post<ParkingQuote>(`${this.api}/parking/quote`, { zoneId, durationMinutes });
+  }
+
+  createOrder(order: ParkingOrderRequest, requestKey: string) {
+    return this.http.post<ParkingOrder>(`${this.api}/parking/orders`, order, {
+      headers: { 'Idempotency-Key': requestKey }
+    });
   }
 
   listVehicles() {

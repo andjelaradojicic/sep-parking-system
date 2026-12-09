@@ -61,8 +61,18 @@ public sealed class VehicleService(ParkingDbContext db)
 
     public async Task DeleteAsync(Guid userId, Guid id, CancellationToken ct)
     {
-        var deleted = await db.Vehicles.Where(x => x.UserId == userId && x.Id == id)
-            .ExecuteDeleteAsync(ct);
+        int deleted;
+        try
+        {
+            deleted = await db.Vehicles.Where(x => x.UserId == userId && x.Id == id).ExecuteDeleteAsync(ct);
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation &&
+            ex.ConstraintName == ParkingOrderConfiguration.VehicleForeignKey)
+        {
+            throw new DomainException(StatusCodes.Status409Conflict, "VEHICLE_HAS_ORDERS",
+                "Vozilo koje je vezano za parking nalog ne može se obrisati.");
+        }
+
         if (deleted == 0)
             throw new DomainException(StatusCodes.Status404NotFound, "VEHICLE_NOT_FOUND", "Vehicle not found.");
     }
