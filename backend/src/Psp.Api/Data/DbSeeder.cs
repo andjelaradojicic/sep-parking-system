@@ -9,6 +9,8 @@ namespace Psp.Api.Data;
 public static class DbSeeder
 {
     private const string ParkingMerchantId = "MRC-PARKING-01";
+    private const string ParkingBankAccount = "845000000040484987";
+    private const string ParkingRecipientName = "Parking Novi Sad";
     private const string SuperAdminUsername = "admin";
 
     public static async Task SeedAsync(IServiceProvider services)
@@ -43,6 +45,9 @@ public static class DbSeeder
                 existing.PasswordHash = new PasswordHasher<Merchant>().HashPassword(existing, Required(config, "Seed:ParkingPassword"));
                 existing.MustChangePassword = true;
             }
+            // Merchants created before QR support have no recipient data; fill it once.
+            existing.BankAccountNumber ??= ParkingBankAccount;
+            existing.RecipientName ??= ParkingRecipientName;
             return;
         }
 
@@ -58,6 +63,8 @@ public static class DbSeeder
             SuccessUrl = "https://localhost:4201/payment/success",
             FailedUrl = "https://localhost:4201/payment/failed",
             ErrorUrl = "https://localhost:4201/payment/error",
+            BankAccountNumber = ParkingBankAccount,
+            RecipientName = ParkingRecipientName,
             IsActive = true,
             CreatedAt = DateTimeOffset.UtcNow,
         };

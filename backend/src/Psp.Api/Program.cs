@@ -13,6 +13,7 @@ using Psp.Api.Payments;
 using Psp.Api.Services;
 using Scalar.AspNetCore;
 using Sep.Shared.Errors;
+using Sep.Shared.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -68,6 +69,15 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AdminService>();
 builder.Services.AddScoped<MerchantService>();
 builder.Services.AddScoped<PaymentMethodProviderRegistry>();
+builder.Services.AddScoped<IPaymentMethodProvider, QrProvider>();
+
+builder.Services.AddHttpClient<BankClient>(c =>
+    {
+        c.BaseAddress = new Uri(builder.Configuration["Bank:BaseUrl"]!);
+        c.Timeout = TimeSpan.FromSeconds(10);
+    })
+    .AddHttpMessageHandler(() => new HmacSigningHandler(_ => builder.Configuration["Bank:HmacSecret"]
+        ?? throw new InvalidOperationException("Bank:HmacSecret not found in the .env file of Psp.Api.")));
 
 var app = builder.Build();
 

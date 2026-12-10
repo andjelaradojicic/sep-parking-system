@@ -24,6 +24,18 @@ export interface CheckoutStatus {
   redirectUrl: string | null;
 }
 
+export interface QrCheckout {
+  payload: string;
+  qrImagePngBase64: string;
+  recipientName: string;
+  recipientAccount: string;
+  originalAmount: number;
+  originalCurrency: string;
+  exchangeRate: number;
+  amountRsd: number;
+  expiresAt: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CheckoutService {
   private readonly http = inject(HttpClient);
@@ -35,5 +47,9 @@ export class CheckoutService {
 
   getStatus(transactionId: string) {
     return this.http.get<CheckoutStatus>(`${this.baseUrl}/${transactionId}/status`);
+  }
+
+  startQr(transactionId: string) {
+    return this.http.post<QrCheckout>(`${this.baseUrl}/${transactionId}/qr`, null);
   }
 }
