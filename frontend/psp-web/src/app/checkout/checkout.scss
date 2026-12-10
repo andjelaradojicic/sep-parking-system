@@ -43,6 +43,40 @@ h2 {
   background: #f5f5f5;
 }
 
+.methods button:not(:disabled) {
+  cursor: pointer;
+  background: #fff;
+}
+
+.qr {
+  text-align: center;
+}
+
+.qr img {
+  display: block;
+  margin: 0 auto 16px;
+}
+
+.qr dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0 0 16px;
+  text-align: left;
+}
+
+.qr dt {
+  color: #555;
+}
+
+.qr dd {
+  margin: 0;
+}
+
+.waiting {
+  color: #555;
+}
+
 .message {
   color: #a00;
 }
