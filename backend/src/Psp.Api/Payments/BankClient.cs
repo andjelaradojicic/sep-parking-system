@@ -15,6 +15,15 @@ public record BankPaymentRequest(
 
 public record BankPaymentRequestResponse(Guid PaymentId, string PaymentUrl, DateTimeOffset ExpiresAt);
 
+public record BankPaymentStatus(
+    Guid PaymentId,
+    string Stan,
+    string Status,
+    string? GlobalTransactionId,
+    DateTimeOffset? AcquirerTimestamp,
+    decimal Amount,
+    string Currency);
+
 public class BankClient(HttpClient http)
 {
     public async Task<BankPaymentRequestResponse> CreatePaymentRequestAsync(BankPaymentRequest request,
@@ -29,6 +38,33 @@ public class BankClient(HttpClient http)
 
             return await response.Content.ReadFromJsonAsync<BankPaymentRequestResponse>(ct)
                 ?? throw new DomainException(502, "UPSTREAM_UNAVAILABLE", "Bank returned an empty payment request.");
+        }
+        catch (HttpRequestException)
+        {
+            throw new DomainException(502, "UPSTREAM_UNAVAILABLE", "Bank is unavailable.");
+        }
+        catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new DomainException(502, "UPSTREAM_UNAVAILABLE", "Bank did not respond in time.");
+        }
+    }
+
+    public async Task<BankPaymentStatus?> GetPaymentStatusAsync(string bankMerchantId, string stan,
+        DateTimeOffset pspTimestamp, CancellationToken ct)
+    {
+        var query = $"bankMerchantId={Uri.EscapeDataString(bankMerchantId)}&stan={stan}" +
+            $"&pspTimestamp={Uri.EscapeDataString(pspTimestamp.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'"))}";
+        try
+        {
+            using var response = await http.GetAsync($"api/payment-requests/status?{query}", ct);
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                return null;
+            if (!response.IsSuccessStatusCode)
+                throw new DomainException(502, "UPSTREAM_UNAVAILABLE",
+                    $"Bank rejected the status query (HTTP {(int)response.StatusCode}).");
+
+            return await response.Content.ReadFromJsonAsync<BankPaymentStatus>(ct)
+                ?? throw new DomainException(502, "UPSTREAM_UNAVAILABLE", "Bank returned an empty payment status.");
         }
         catch (HttpRequestException)
         {

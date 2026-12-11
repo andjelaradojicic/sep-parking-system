@@ -42,8 +42,38 @@ public class CardProvider(PspDbContext db, BankClient bank, IConfiguration confi
         return new StartPaymentResult { PaymentUrl = response.PaymentUrl };
     }
 
-    public Task<ProviderStatus> QueryStatusAsync(PspTransaction transaction, CancellationToken ct) =>
-        Task.FromResult(ProviderStatus.Pending);
+ 
+    public async Task<ProviderStatus> QueryStatusAsync(PspTransaction transaction, CancellationToken ct)
+    {
+        var attempt = await db.PaymentAttempts.FirstOrDefaultAsync(a => a.PspTransactionId == transaction.Id, ct);
+        if (attempt is null)
+            return ProviderStatus.NotFound;
+
+        await db.Entry(transaction).Reference(t => t.Merchant).LoadAsync(ct);
+        var bankStatus = await bank.GetPaymentStatusAsync(
+            transaction.Merchant.BankMerchantId!, attempt.Stan, attempt.PspTimestamp, ct);
+
+        var (status, attemptStatus) = bankStatus?.Status switch
+        {
+            "APPROVED" => (ProviderStatus.Approved, PaymentAttemptStatus.Approved),
+            "DECLINED" or "REJECTED_BY_USER" => (ProviderStatus.Declined, PaymentAttemptStatus.Declined),
+            "ERROR" => (ProviderStatus.Error, PaymentAttemptStatus.Error),
+            _ => (ProviderStatus.Pending, PaymentAttemptStatus.Expired),
+        };
+
+        if (status == ProviderStatus.Approved
+            && (bankStatus!.Amount != transaction.Amount || bankStatus.Currency != transaction.Currency))
+            (status, attemptStatus) = (ProviderStatus.Error, PaymentAttemptStatus.Error);
+
+        if (bankStatus is not null && status != ProviderStatus.Pending)
+        {
+            transaction.GlobalTransactionId = bankStatus.GlobalTransactionId;
+            transaction.AcquirerTimestamp = bankStatus.AcquirerTimestamp;
+        }
+        attempt.Status = attemptStatus;
+        attempt.CompletedAt = DateTimeOffset.UtcNow;
+        return status;
+    }
 
     private async Task<string> NewStanAsync(DateTimeOffset pspTimestamp, CancellationToken ct)
     {
