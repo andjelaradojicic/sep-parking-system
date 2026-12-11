@@ -29,7 +29,7 @@ public record CreateMerchantRequest
     public string[] PaymentMethodCodes { get; init; } = null!;
 }
 
-public record CreateMerchantResponse(string MerchantId, string InitialPassword, string ApiKey);
+public record CreateMerchantResponse(string MerchantId, string InitialPassword, string ApiKey, string NotificationSecret);
 
 public record UpdateSubscriptionRequest
 {

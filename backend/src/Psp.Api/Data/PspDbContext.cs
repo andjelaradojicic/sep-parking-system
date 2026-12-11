@@ -11,6 +11,7 @@ public class PspDbContext(DbContextOptions<PspDbContext> options) : DbContext(op
     public DbSet<PspTransaction> Transactions => Set<PspTransaction>();
     public DbSet<Admin> Admins => Set<Admin>();
     public DbSet<QrPaymentData> QrPayments => Set<QrPaymentData>();
+    public DbSet<MerchantNotification> MerchantNotifications => Set<MerchantNotification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PspDbContext).Assembly);

@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Psp.Api.Domain;
+using Psp.Api.Notifications;
 
 namespace Psp.Api.Data;
 
@@ -11,6 +12,7 @@ public static class DbSeeder
     private const string ParkingMerchantId = "MRC-PARKING-01";
     private const string ParkingBankAccount = "845000000040484987";
     private const string ParkingRecipientName = "Parking Novi Sad";
+    private const string ParkingNotificationUrl = "https://localhost:7001/api/payments/psp-notification";
     private const string SuperAdminUsername = "admin";
 
     public static async Task SeedAsync(IServiceProvider services)
@@ -18,9 +20,10 @@ public static class DbSeeder
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PspDbContext>();
         var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+        var secrets = scope.ServiceProvider.GetRequiredService<NotificationSecretProtector>();
 
         await SeedSuperAdminAsync(db, config);
-        await SeedParkingMerchantAsync(db, config);
+        await SeedParkingMerchantAsync(db, config, secrets);
         await db.SaveChangesAsync();
     }
 
@@ -34,7 +37,7 @@ public static class DbSeeder
         db.Admins.Add(admin);
     }
 
-    private static async Task SeedParkingMerchantAsync(PspDbContext db, IConfiguration config)
+    private static async Task SeedParkingMerchantAsync(PspDbContext db, IConfiguration config, NotificationSecretProtector secrets)
     {
         var existing = await db.Merchants.FirstOrDefaultAsync(m => m.MerchantId == ParkingMerchantId);
         if (existing is not null)
@@ -45,9 +48,10 @@ public static class DbSeeder
                 existing.PasswordHash = new PasswordHasher<Merchant>().HashPassword(existing, Required(config, "Seed:ParkingPassword"));
                 existing.MustChangePassword = true;
             }
-            // Merchants created before QR support have no recipient data; fill it once.
             existing.BankAccountNumber ??= ParkingBankAccount;
             existing.RecipientName ??= ParkingRecipientName;
+            existing.NotificationUrl ??= ParkingNotificationUrl;
+            existing.NotificationSecretEncrypted ??= secrets.Protect(Required(config, "Seed:ParkingNotificationSecret"));
             return;
         }
 
@@ -63,6 +67,8 @@ public static class DbSeeder
             SuccessUrl = "https://localhost:4201/payment/success",
             FailedUrl = "https://localhost:4201/payment/failed",
             ErrorUrl = "https://localhost:4201/payment/error",
+            NotificationUrl = ParkingNotificationUrl,
+            NotificationSecretEncrypted = secrets.Protect(Required(config, "Seed:ParkingNotificationSecret")),
             BankAccountNumber = ParkingBankAccount,
             RecipientName = ParkingRecipientName,
             IsActive = true,
