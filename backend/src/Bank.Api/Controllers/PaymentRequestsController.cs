@@ -6,6 +6,7 @@ namespace Bank.Api.Controllers;
 
 [ApiController]
 [Route("api/payment-requests")]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class PaymentRequestsController(PaymentRequestService payments) : ControllerBase
 {
     [HttpPost]

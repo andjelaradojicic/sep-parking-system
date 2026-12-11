@@ -35,7 +35,12 @@ async function request(path, { payload, sign = false } = {}) {
   const response = await fetch(new URL(path, origin), {
     method, headers, body, signal: AbortSignal.timeout(10_000)
   });
-  return { status: response.status, data: await response.json(), location: response.headers.get('location') };
+  return {
+    status: response.status,
+    data: await response.json(),
+    location: response.headers.get('location'),
+    cacheControl: response.headers.get('cache-control')
+  };
 }
 
 const create = (payload = fixture) => request(route, { payload, sign: true });
@@ -68,10 +73,12 @@ assert.equal(conflict.status, 409);
 assert.equal(conflict.data.code, 'DUPLICATE_ORDER');
 const status = await request(query(fixture), { sign: true });
 assert.equal(status.status, 200);
+assert.match(status.cacheControl, /(?:^|,\s*)no-store(?:\s*,|$)/);
 assert.equal(status.data.status, 'CREATED');
 assert.equal(status.data.paymentId, paymentId);
 const form = await request(`${route}/${paymentId}`);
 assert.equal(form.status, 200);
+assert.match(form.cacheControl, /(?:^|,\s*)no-store(?:\s*,|$)/);
 assert.equal(form.data.amount, 123.45);
 assert.equal(form.data.amountDecimal, '123.45');
 assert.equal(form.data.currency, 'EUR');

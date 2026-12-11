@@ -66,7 +66,7 @@ internal sealed class ParkingZoneConfiguration : IEntityTypeConfiguration<Parkin
                 MaxDurationMinutes = 360,
                 DurationStepMinutes = 15,
                 BillingStartTime = new TimeOnly(6, 0),
-                BillingEndTime = new TimeOnly(23, 0),
+                BillingEndTime = new TimeOnly(1, 0),
                 IsActive = true
             },
             new ParkingZone

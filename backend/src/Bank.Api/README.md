@@ -22,7 +22,7 @@ U Development okruženju API primenjuje migracije i dodaje demo podatke ako nedo
 | Demo Kupac Dva | `999000000000000345` | 15.000 RSD |
 | Demo Kupac Tri | `999000000000000442` | 5 RSD |
 
-Broj trgovca `ACQ-MRC-0001` služi kartičnoj integraciji. PSP seed na `origin/main` trenutno koristi drugi broj računa primaoca. Pri QR integraciji treba ga uskladiti sa demo računom prodavca iz tabele. Mobilne korisnike ova celina ne kreira.
+Kartični tok koristi ID trgovca `ACQ-MRC-0001`. QR uplata koristi broj računa primaoca; pre probe QR uplate proveri da li je PSP trgovac podešen na demo račun prodavca iz tabele. Mobilne korisnike ova celina ne kreira.
 
 ## Kartice
 
@@ -37,13 +37,13 @@ Baza čuva HMAC heševe i poslednje četiri cifre PAN-a, ne pune brojeve ni CVV.
 
 ## Payment request i kartična forma
 
-Pokreni Bank API i `bank-web` u Development okruženju. Lokalni
+Pokreni Bank API, `bank-web`, PSP API i `psp-web` u Development okruženju. Lokalni
 `Bank:PaymentFormBaseUrl` je `https://localhost:4203/pay/`, a
 `Bank:PspReturnUrlPrefix` je `https://localhost:4202/checkout/`.
 Postavi `Bank__HmacSecret` u lokalni `.env`, sa istom vrednošću kao u PSP-u.
 
-Potpisani zahtev PSP-a za demo trgovca `ACQ-MRC-0001` vraća `paymentUrl`.
-Isti merchant, STAN i PSP timestamp vraćaju isti link, bez produženja roka.
+Na PSP checkout-u demo trgovca Parking Novi Sad izaberi **Platna kartica**. PSP u pozadini šalje potpisani zahtev za `ACQ-MRC-0001` i preusmerava na vraćeni `paymentUrl`.
+Ponovljen zahtev sa istim trgovcem, STAN-om, timestamp-om i podacima vraća isti link, bez produženja roka.
 Forma proverava podatke samo lokalno i ne šalje PAN ili CVV. Autorizacija
 i rezervacija sredstava dolaze u Celini 9.
 

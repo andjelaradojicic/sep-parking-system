@@ -8,7 +8,6 @@ import { environment } from '../../environments/environment';
 import { CardScheme, detectScheme, isExpiryValid, isLuhnValid } from './card-validation';
 
 interface PaymentForm {
-  paymentId: string;
   merchantName: string;
   amountDecimal: string;
   currency: string;
