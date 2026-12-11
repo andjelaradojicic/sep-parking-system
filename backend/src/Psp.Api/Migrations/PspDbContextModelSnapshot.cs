@@ -112,6 +112,11 @@ namespace Psp.Api.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("name");
 
+                    b.Property<string>("NotificationSecretEncrypted")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("notification_secret_encrypted");
+
                     b.Property<string>("NotificationUrl")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
@@ -146,6 +151,62 @@ namespace Psp.Api.Migrations
                         .HasDatabaseName("ix_merchants_merchant_id");
 
                     b.ToTable("merchants", (string)null);
+                });
+
+            modelBuilder.Entity("Psp.Api.Domain.MerchantNotification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("delivered_at");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("last_error");
+
+                    b.Property<DateTimeOffset>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_attempt_at");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("payload");
+
+                    b.Property<Guid>("PspTransactionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("psp_transaction_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_merchant_notifications");
+
+                    b.HasIndex("PspTransactionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_merchant_notifications_psp_transaction_id");
+
+                    b.HasIndex("Status", "NextAttemptAt")
+                        .HasDatabaseName("ix_merchant_notifications_status_next_attempt_at");
+
+                    b.ToTable("merchant_notifications", (string)null);
                 });
 
             modelBuilder.Entity("Psp.Api.Domain.MerchantPaymentMethod", b =>
@@ -372,6 +433,18 @@ namespace Psp.Api.Migrations
                         .HasDatabaseName("ix_qr_payment_data_reference");
 
                     b.ToTable("qr_payment_data", (string)null);
+                });
+
+            modelBuilder.Entity("Psp.Api.Domain.MerchantNotification", b =>
+                {
+                    b.HasOne("Psp.Api.Domain.PspTransaction", "Transaction")
+                        .WithOne()
+                        .HasForeignKey("Psp.Api.Domain.MerchantNotification", "PspTransactionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_merchant_notifications_transactions_psp_transaction_id");
+
+                    b.Navigation("Transaction");
                 });
 
             modelBuilder.Entity("Psp.Api.Domain.MerchantPaymentMethod", b =>

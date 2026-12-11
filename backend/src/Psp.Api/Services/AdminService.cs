@@ -5,11 +5,13 @@ using Microsoft.EntityFrameworkCore;
 using Psp.Api.Contracts;
 using Psp.Api.Data;
 using Psp.Api.Domain;
+using Psp.Api.Notifications;
 using Sep.Shared.Errors;
 
 namespace Psp.Api.Services;
 
-public class AdminService(PspDbContext db, IPasswordHasher<Merchant> merchantHasher)
+public class AdminService(
+    PspDbContext db, IPasswordHasher<Merchant> merchantHasher, NotificationSecretProtector notificationSecrets)
 {
     private const string PasswordAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
 
@@ -40,6 +42,7 @@ public class AdminService(PspDbContext db, IPasswordHasher<Merchant> merchantHas
         var merchantId = await GenerateMerchantIdAsync(ct);
         var initialPassword = RandomNumberGenerator.GetString(PasswordAlphabet, 16);
         var apiKey = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
+        var notificationSecret = NotificationSecretProtector.NewSecret();
 
         var merchant = new Merchant
         {
@@ -53,6 +56,7 @@ public class AdminService(PspDbContext db, IPasswordHasher<Merchant> merchantHas
             SuccessUrl = "",
             FailedUrl = "",
             ErrorUrl = "",
+            NotificationSecretEncrypted = notificationSecrets.Protect(notificationSecret),
             IsActive = true,
             CreatedAt = DateTimeOffset.UtcNow,
         };
@@ -63,7 +67,7 @@ public class AdminService(PspDbContext db, IPasswordHasher<Merchant> merchantHas
         db.Merchants.Add(merchant);
         await db.SaveChangesAsync(ct);
 
-        return new CreateMerchantResponse(merchantId, initialPassword, apiKey);
+        return new CreateMerchantResponse(merchantId, initialPassword, apiKey, notificationSecret);
     }
 
     public async Task<MerchantSummaryResponse> UpdateSubscriptionAsync(

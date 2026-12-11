@@ -1,6 +1,7 @@
 using DotNetEnv.Configuration;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 using Psp.Api.Auth;
 using Psp.Api.Data;
 using Psp.Api.Domain;
+using Psp.Api.Notifications;
 using Psp.Api.OpenApi;
 using Psp.Api.Payments;
 using Psp.Api.Services;
@@ -59,6 +61,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     })
     .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthenticationHandler.SchemeName, null);
 
+builder.Services.AddDataProtection().SetApplicationName("Psp.Api");
+builder.Services.AddSingleton<NotificationSecretProtector>();
+
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddSingleton<IPasswordHasher<Admin>, PasswordHasher<Admin>>();
 builder.Services.AddSingleton<IPasswordHasher<Merchant>, PasswordHasher<Merchant>>();
@@ -68,6 +73,15 @@ builder.Services.AddScoped<CheckoutService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AdminService>();
 builder.Services.AddScoped<MerchantService>();
+builder.Services.AddScoped<TransactionCompletion>();
+builder.Services.AddHostedService<TransactionExpiryJob>();
+
+builder.Services.AddHttpClient(MerchantNotificationSender.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(10))
+    .AddHttpMessageHandler(() => new HmacSigningHandler(request =>
+        request.Options.TryGetValue(MerchantNotificationSender.SecretOption, out var secret)
+            ? secret
+            : throw new InvalidOperationException("Notification request has no merchant secret.")));
+builder.Services.AddHostedService<MerchantNotificationSender>();
 builder.Services.AddScoped<PaymentMethodProviderRegistry>();
 builder.Services.AddScoped<IPaymentMethodProvider, QrProvider>();
 
