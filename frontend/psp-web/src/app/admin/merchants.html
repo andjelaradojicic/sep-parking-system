@@ -14,7 +14,8 @@
         @for (field of [
           { label: 'Merchant ID', value: c.merchantId },
           { label: 'Initial password', value: c.initialPassword },
-          { label: 'API key', value: c.apiKey }
+          { label: 'API key', value: c.apiKey },
+          { label: 'Notification secret', value: c.notificationSecret }
         ]; track field.label) {
           <dt>{{ field.label }}</dt>
           <dd>

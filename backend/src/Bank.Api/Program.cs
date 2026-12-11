@@ -1,12 +1,21 @@
 using Microsoft.EntityFrameworkCore;
 using Bank.Api.Cards;
 using Bank.Api.Data;
+using Bank.Api.ExchangeRates;
+using DotNetEnv.Configuration;
+using Scalar.AspNetCore;
+using Sep.Shared.Errors;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Configuration.AddDotNetEnv(
+    Path.Combine(builder.Environment.ContentRootPath, ".env"),
+    DotNetEnv.LoadOptions.NoEnvVars());
 
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddSepProblemDetails();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
@@ -20,12 +29,23 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .AllowAnyHeader()
     .AllowAnyMethod()));
 
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient<ExchangeRateService>(c =>
+{
+    c.BaseAddress = new Uri(builder.Configuration["ExchangeRates:BaseUrl"]!);
+    c.Timeout = TimeSpan.FromSeconds(5);
+});
+
 var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
 
     await using var scope = app.Services.CreateAsyncScope();
     var db = scope.ServiceProvider.GetRequiredService<BankDbContext>();

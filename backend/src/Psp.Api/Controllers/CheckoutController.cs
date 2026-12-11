@@ -16,6 +16,10 @@ public class CheckoutController(CheckoutService checkout) : ControllerBase
     public Task<CheckoutStatusResponse> GetStatus(Guid transactionId, CancellationToken ct) =>
         checkout.GetStatusAsync(transactionId, ct);
 
+    [HttpPost("{transactionId:guid}/qr")]
+    public Task<QrCheckoutResponse> StartQr(Guid transactionId, CancellationToken ct) =>
+        checkout.StartQrAsync(transactionId, ct);
+
     [HttpGet("{transactionId:guid}/result")]
     public Task<CheckoutStatusResponse> GetResult(Guid transactionId, CancellationToken ct) =>
         checkout.GetStatusAsync(transactionId, ct);

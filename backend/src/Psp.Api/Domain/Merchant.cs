@@ -15,6 +15,10 @@ public class Merchant
     public required string FailedUrl { get; set; }
     public required string ErrorUrl { get; set; }
     public string? NotificationUrl { get; set; }
+    public string? NotificationSecretEncrypted { get; set; }
+
+    public string? BankAccountNumber { get; set; }
+    public string? RecipientName { get; set; }
 
     public bool IsActive { get; set; }
     public DateTimeOffset CreatedAt { get; set; }

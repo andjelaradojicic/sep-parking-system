@@ -28,6 +28,7 @@ export interface CreatedMerchant {
   merchantId: string;
   initialPassword: string;
   apiKey: string;
+  notificationSecret: string;
 }
 
 @Injectable({ providedIn: 'root' })

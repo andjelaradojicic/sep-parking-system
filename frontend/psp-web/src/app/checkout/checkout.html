@@ -15,12 +15,47 @@
       @if (secondsLeft() > 0) {
         <p class="timer">Time left to pay: <strong>{{ timeLeft() }}</strong></p>
 
-        <h2>Choose a payment method</h2>
-        <div class="methods">
-          @for (method of c.availableMethods; track method.code) {
-            <button type="button" disabled [title]="'Coming soon'">{{ method.name }}</button>
+        @if (qr(); as q) {
+          <section class="qr" aria-label="IPS QR payment">
+            <h2>Scan with your bank's mobile app</h2>
+            <img [src]="'data:image/png;base64,' + q.qrImagePngBase64" alt="IPS QR code for this payment" width="240" height="240" />
+            <dl>
+              <dt>Recipient</dt>
+              <dd>{{ q.recipientName }}</dd>
+              <dt>Account</dt>
+              <dd>{{ q.recipientAccount }}</dd>
+              <dt>Amount</dt>
+              <dd><strong>{{ q.amountRsd | currency: 'RSD' : 'code' : '1.2-2' }}</strong></dd>
+              @if (q.originalCurrency !== 'RSD') {
+                <dt>Exchange rate</dt>
+                <dd>
+                  {{ q.originalAmount | currency: q.originalCurrency : 'code' : '1.2-2' }}
+                  × {{ q.exchangeRate | number: '1.2-6' }}
+                </dd>
+              }
+            </dl>
+            <p class="waiting" role="status">Waiting for the payment to be confirmed…</p>
+          </section>
+        } @else {
+          <h2>Choose a payment method</h2>
+          <div class="methods">
+            @for (method of c.availableMethods; track method.code) {
+              <button
+                type="button"
+                [disabled]="!isEnabled(method) || qrLoading()"
+                [title]="isEnabled(method) ? '' : 'Coming soon'"
+                (click)="choose(method)">
+                {{ method.name }}
+              </button>
+            }
+          </div>
+          @if (qrLoading()) {
+            <p class="loading" role="status">Creating the QR code…</p>
           }
-        </div>
+          @if (qrError(); as message) {
+            <p class="message" role="alert">{{ message }}</p>
+          }
+        }
       } @else {
         <p class="message">This payment has expired. Please start the purchase again.</p>
       }
