@@ -101,6 +101,60 @@ namespace Parking.Api.Migrations
                     b.ToTable("parking_orders", (string)null);
                 });
 
+            modelBuilder.Entity("Parking.Api.Domain.ParkingSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("ParkingOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("parking_order_id");
+
+                    b.Property<Guid>("ParkingZoneId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("parking_zone_id");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("VehicleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vehicle_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_parking_sessions");
+
+                    b.HasIndex("ParkingOrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_parking_sessions_parking_order_id");
+
+                    b.HasIndex("ParkingZoneId")
+                        .HasDatabaseName("ix_parking_sessions_parking_zone_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_parking_sessions_user_id");
+
+                    b.HasIndex("VehicleId")
+                        .HasDatabaseName("ix_parking_sessions_vehicle_id");
+
+                    b.ToTable("parking_sessions", (string)null);
+                });
+
             modelBuilder.Entity("Parking.Api.Domain.ParkingUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -194,7 +248,7 @@ namespace Parking.Api.Migrations
                         {
                             t.HasCheckConstraint("ck_parking_zones_currency", "currency IN ('RSD', 'EUR')");
 
-                            t.HasCheckConstraint("ck_parking_zones_duration", "min_duration_minutes > 0 AND min_duration_minutes <= max_duration_minutes\nAND duration_step_minutes > 0\nAND min_duration_minutes % NULLIF(duration_step_minutes, 0) = 0\nAND max_duration_minutes % NULLIF(duration_step_minutes, 0) = 0");
+                            t.HasCheckConstraint("ck_parking_zones_duration", "min_duration_minutes > 0 AND min_duration_minutes <= max_duration_minutes\r\nAND duration_step_minutes > 0\r\nAND min_duration_minutes % NULLIF(duration_step_minutes, 0) = 0\r\nAND max_duration_minutes % NULLIF(duration_step_minutes, 0) = 0");
 
                             t.HasCheckConstraint("ck_parking_zones_price", "price_per_hour > 0");
                         });
@@ -327,6 +381,37 @@ namespace Parking.Api.Migrations
                     b.ToTable("payment_records", (string)null);
                 });
 
+            modelBuilder.Entity("Parking.Api.Domain.ProcessedNotification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("PspTransactionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("psp_transaction_id");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_processed_notifications");
+
+                    b.HasIndex("PspTransactionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_processed_notifications_psp_transaction_id");
+
+                    b.ToTable("processed_notifications", (string)null);
+                });
+
             modelBuilder.Entity("Parking.Api.Domain.Vehicle", b =>
                 {
                     b.Property<Guid>("Id")
@@ -380,6 +465,37 @@ namespace Parking.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_parking_orders_vehicles_vehicle_id");
+                });
+
+            modelBuilder.Entity("Parking.Api.Domain.ParkingSession", b =>
+                {
+                    b.HasOne("Parking.Api.Domain.ParkingOrder", null)
+                        .WithOne()
+                        .HasForeignKey("Parking.Api.Domain.ParkingSession", "ParkingOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_parking_sessions_parking_orders_parking_order_id");
+
+                    b.HasOne("Parking.Api.Domain.ParkingZone", null)
+                        .WithMany()
+                        .HasForeignKey("ParkingZoneId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_parking_sessions_parking_zones_parking_zone_id");
+
+                    b.HasOne("Parking.Api.Domain.ParkingUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_parking_sessions_users_user_id");
+
+                    b.HasOne("Parking.Api.Domain.Vehicle", null)
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_parking_sessions_vehicles_vehicle_id");
                 });
 
             modelBuilder.Entity("Parking.Api.Domain.PaymentRecord", b =>
