@@ -29,7 +29,7 @@ public class TransactionCompletion(PspDbContext db)
             transaction.Amount,
             transaction.Currency,
             transaction.PaymentMethod,
-            GlobalTransactionId: null,
+            transaction.GlobalTransactionId,
             OccurredAt: now);
 
         db.MerchantNotifications.Add(new MerchantNotification
