@@ -84,6 +84,7 @@ builder.Services.AddHttpClient(MerchantNotificationSender.HttpClientName, c => c
 builder.Services.AddHostedService<MerchantNotificationSender>();
 builder.Services.AddScoped<PaymentMethodProviderRegistry>();
 builder.Services.AddScoped<IPaymentMethodProvider, QrProvider>();
+builder.Services.AddScoped<IPaymentMethodProvider, CardProvider>();
 
 builder.Services.AddHttpClient<BankClient>(c =>
     {

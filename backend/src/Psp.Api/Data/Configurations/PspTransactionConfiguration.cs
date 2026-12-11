@@ -16,6 +16,7 @@ public class PspTransactionConfiguration : IEntityTypeConfiguration<PspTransacti
         b.Property(x => x.Currency).HasMaxLength(3).IsFixedLength();
         b.Property(x => x.Description).HasMaxLength(140);
         b.Property(x => x.PaymentMethod).HasMaxLength(16);
+        b.Property(x => x.GlobalTransactionId).HasMaxLength(64);
 
         b.Property(x => x.Status)
             .HasMaxLength(32)

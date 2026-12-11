@@ -10,6 +10,8 @@ public class ParkingDbContext(DbContextOptions<ParkingDbContext> options) : DbCo
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<ParkingOrder> ParkingOrders => Set<ParkingOrder>();
     public DbSet<PaymentRecord> PaymentRecords => Set<PaymentRecord>();
+    public DbSet<ParkingSession> ParkingSessions => Set<ParkingSession>();
+    public DbSet<ProcessedNotification> ProcessedNotifications => Set<ProcessedNotification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

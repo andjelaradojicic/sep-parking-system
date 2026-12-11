@@ -63,16 +63,12 @@ public class CheckoutService(PspDbContext db, PaymentMethodProviderRegistry prov
 
     public async Task<QrCheckoutResponse> StartQrAsync(Guid transactionId, CancellationToken ct)
     {
-        var transaction = await LoadForPaymentAsync(transactionId, ct);
+        var transaction = await LoadForPaymentAsync(transactionId, QrProvider.MethodCode, ct);
 
         if (transaction.Status == PspTransactionStatus.Pending)
             return await ExistingQrAsync(transaction, ct);
 
-        var qrActive = await db.MerchantPaymentMethods.AnyAsync(m =>
-            m.MerchantId == transaction.MerchantId && m.IsActive
-            && m.PaymentMethod.IsAvailable && m.PaymentMethod.Code == QrProvider.MethodCode, ct);
-        if (!qrActive)
-            throw new DomainException(409, "METHOD_NOT_ACTIVE", "QR payment is not active for this merchant.");
+        await EnsureMethodActiveAsync(transaction, QrProvider.MethodCode, ct);
 
         await providers.Get(QrProvider.MethodCode).StartAsync(transaction, ct);
         transaction.PaymentMethod = QrProvider.MethodCode;
@@ -86,13 +82,56 @@ public class CheckoutService(PspDbContext db, PaymentMethodProviderRegistry prov
         {
             // A concurrent request started a payment first (unique qr_payment_data or xmin conflict).
             db.ChangeTracker.Clear();
-            transaction = await LoadForPaymentAsync(transactionId, ct);
+            transaction = await LoadForPaymentAsync(transactionId, QrProvider.MethodCode, ct);
         }
 
         return await ExistingQrAsync(transaction, ct);
     }
 
-    private async Task<PspTransaction> LoadForPaymentAsync(Guid transactionId, CancellationToken ct)
+    public async Task<CardCheckoutResponse> StartCardAsync(Guid transactionId, CancellationToken ct)
+    {
+        var transaction = await LoadForPaymentAsync(transactionId, CardProvider.MethodCode, ct);
+
+        if (transaction.Status == PspTransactionStatus.Pending)
+            return await ExistingCardAsync(transaction, ct);
+
+        await EnsureMethodActiveAsync(transaction, CardProvider.MethodCode, ct);
+
+        await providers.Get(CardProvider.MethodCode).StartAsync(transaction, ct);
+        transaction.PaymentMethod = CardProvider.MethodCode;
+        transaction.TransitionTo(PspTransactionStatus.Pending, DateTimeOffset.UtcNow);
+
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            db.ChangeTracker.Clear();
+            transaction = await LoadForPaymentAsync(transactionId, CardProvider.MethodCode, ct);
+            if (transaction.Status != PspTransactionStatus.Pending)
+                throw;
+        }
+
+        return await ExistingCardAsync(transaction, ct);
+    }
+
+    private async Task EnsureMethodActiveAsync(PspTransaction transaction, string code, CancellationToken ct)
+    {
+        var active = await db.MerchantPaymentMethods.AnyAsync(m =>
+            m.MerchantId == transaction.MerchantId && m.IsActive
+            && m.PaymentMethod.IsAvailable && m.PaymentMethod.Code == code, ct);
+        if (!active)
+            throw new DomainException(409, "METHOD_NOT_ACTIVE", $"{code} payment is not active for this merchant.");
+    }
+
+    private async Task<CardCheckoutResponse> ExistingCardAsync(PspTransaction transaction, CancellationToken ct)
+    {
+        var attempt = await db.PaymentAttempts.AsNoTracking().FirstAsync(a => a.PspTransactionId == transaction.Id, ct);
+        return new CardCheckoutResponse(attempt.PaymentUrl!);
+    }
+
+    private async Task<PspTransaction> LoadForPaymentAsync(Guid transactionId, string method, CancellationToken ct)
     {
         var transaction = await db.Transactions
             .Include(t => t.Merchant)
@@ -103,7 +142,7 @@ public class CheckoutService(PspDbContext db, PaymentMethodProviderRegistry prov
             throw new DomainException(409, "INVALID_STATE", "Transaction is already completed.");
         if (transaction.ExpiresAt < DateTimeOffset.UtcNow)
             throw new DomainException(410, "TRANSACTION_EXPIRED", "Transaction has expired.");
-        if (transaction.Status == PspTransactionStatus.Pending && transaction.PaymentMethod != QrProvider.MethodCode)
+        if (transaction.Status == PspTransactionStatus.Pending && transaction.PaymentMethod != method)
             throw new DomainException(409, "METHOD_LOCKED", "Payment was already started with another method.");
 
         return transaction;

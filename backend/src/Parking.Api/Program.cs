@@ -37,6 +37,7 @@ builder.Services.AddScoped<VehicleService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ParkingQuoteService>();
 builder.Services.AddScoped<ParkingOrderService>();
+builder.Services.AddScoped<PaymentNotificationService>();
 builder.Services.AddHttpClient<PspClient>(client => client.Timeout = TimeSpan.FromSeconds(10))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

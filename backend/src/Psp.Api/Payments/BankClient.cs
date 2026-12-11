@@ -4,8 +4,42 @@ namespace Psp.Api.Payments;
 
 public record BankExchangeRate(string Currency, decimal RateToRsd, string Source);
 
+public record BankPaymentRequest(
+    string BankMerchantId,
+    decimal Amount,
+    string Currency,
+    string Stan,
+    DateTimeOffset PspTimestamp,
+    DateTimeOffset ExpiresAt,
+    string ReturnUrl);
+
+public record BankPaymentRequestResponse(Guid PaymentId, string PaymentUrl, DateTimeOffset ExpiresAt);
+
 public class BankClient(HttpClient http)
 {
+    public async Task<BankPaymentRequestResponse> CreatePaymentRequestAsync(BankPaymentRequest request,
+        CancellationToken ct)
+    {
+        try
+        {
+            using var response = await http.PostAsJsonAsync("api/payment-requests", request, ct);
+            if (!response.IsSuccessStatusCode)
+                throw new DomainException(502, "UPSTREAM_UNAVAILABLE",
+                    $"Bank rejected the payment request (HTTP {(int)response.StatusCode}).");
+
+            return await response.Content.ReadFromJsonAsync<BankPaymentRequestResponse>(ct)
+                ?? throw new DomainException(502, "UPSTREAM_UNAVAILABLE", "Bank returned an empty payment request.");
+        }
+        catch (HttpRequestException)
+        {
+            throw new DomainException(502, "UPSTREAM_UNAVAILABLE", "Bank is unavailable.");
+        }
+        catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new DomainException(502, "UPSTREAM_UNAVAILABLE", "Bank did not respond in time.");
+        }
+    }
+
     public async Task<BankExchangeRate> GetExchangeRateAsync(string currency, CancellationToken ct)
     {
         try
