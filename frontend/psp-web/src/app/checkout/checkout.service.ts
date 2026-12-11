@@ -36,6 +36,10 @@ export interface QrCheckout {
   expiresAt: string;
 }
 
+export interface CardCheckout {
+  paymentUrl: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CheckoutService {
   private readonly http = inject(HttpClient);
@@ -47,6 +51,10 @@ export class CheckoutService {
 
   getStatus(transactionId: string) {
     return this.http.get<CheckoutStatus>(`${this.baseUrl}/${transactionId}/status`);
+  }
+
+  startCard(transactionId: string) {
+    return this.http.post<CardCheckout>(`${this.baseUrl}/${transactionId}/card`, null);
   }
 
   startQr(transactionId: string) {

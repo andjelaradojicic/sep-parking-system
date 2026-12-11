@@ -5,6 +5,7 @@ import { Checkout, CheckoutMethod, CheckoutService, QrCheckout } from './checkou
 
 const POLL_INTERVAL_MS = 3000;
 const QR_METHOD = 'QR';
+const CARD_METHOD = 'CARD';
 
 @Component({
   selector: 'app-checkout',
@@ -23,8 +24,9 @@ export class CheckoutPage implements OnInit {
   protected readonly now = signal(Date.now());
 
   protected readonly qr = signal<QrCheckout | null>(null);
-  protected readonly qrLoading = signal(false);
-  protected readonly qrError = signal<string | null>(null);
+  protected readonly starting = signal<string | null>(null);
+  protected readonly startError = signal<string | null>(null);
+  protected readonly waitingForBank = computed(() => this.checkout()?.selectedMethod === CARD_METHOD);
 
   protected readonly secondsLeft = computed(() => {
     const checkout = this.checkout();
@@ -54,35 +56,48 @@ export class CheckoutPage implements OnInit {
   }
 
   protected isEnabled(method: CheckoutMethod) {
-    return method.code === QR_METHOD;
+    return method.code === QR_METHOD || method.code === CARD_METHOD;
   }
 
   protected choose(method: CheckoutMethod) {
     if (method.code === QR_METHOD) this.startQr();
+    if (method.code === CARD_METHOD) this.startCard();
   }
 
   private startQr() {
-    this.qrLoading.set(true);
-    this.qrError.set(null);
+    this.starting.set('Creating the QR code…');
+    this.startError.set(null);
     this.checkoutService.startQr(this.id()).subscribe({
       next: qr => {
         this.qr.set(qr);
-        this.qrLoading.set(false);
+        this.starting.set(null);
       },
       error: (e: HttpErrorResponse) => {
-        this.qrLoading.set(false);
-        this.qrError.set(this.qrErrorMessage(e));
+        this.starting.set(null);
+        this.startError.set(this.startErrorMessage(e, 'QR payment', 'The QR code could not be created.'));
       }
     });
   }
 
-  private qrErrorMessage(e: HttpErrorResponse) {
+  private startCard() {
+    this.starting.set('Redirecting to the bank…');
+    this.startError.set(null);
+    this.checkoutService.startCard(this.id()).subscribe({
+      next: card => window.location.assign(card.paymentUrl),
+      error: (e: HttpErrorResponse) => {
+        this.starting.set(null);
+        this.startError.set(this.startErrorMessage(e, 'Card payment', 'The card payment could not be started.'));
+      }
+    });
+  }
+
+  private startErrorMessage(e: HttpErrorResponse, method: string, fallback: string) {
     switch (e.error?.code) {
       case 'TRANSACTION_EXPIRED': return 'This payment has expired. Please start the purchase again.';
       case 'METHOD_LOCKED': return 'The payment was already started with another method.';
-      case 'METHOD_NOT_ACTIVE': return 'QR payment is not available for this merchant.';
+      case 'METHOD_NOT_ACTIVE': return `${method} is not available for this merchant.`;
       case 'UPSTREAM_UNAVAILABLE': return 'The bank is currently unavailable. Please try again in a moment.';
-      default: return 'The QR code could not be created. Please try again.';
+      default: return `${fallback} Please try again.`;
     }
   }
 

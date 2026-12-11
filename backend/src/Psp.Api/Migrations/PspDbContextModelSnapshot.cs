@@ -70,6 +70,11 @@ namespace Psp.Api.Migrations
                         .HasColumnName("bank_account_number")
                         .IsFixedLength();
 
+                    b.Property<string>("BankMerchantId")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("bank_merchant_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -241,6 +246,69 @@ namespace Psp.Api.Migrations
                     b.ToTable("merchant_payment_methods", (string)null);
                 });
 
+            modelBuilder.Entity("Psp.Api.Domain.PaymentAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Anomaly")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("anomaly");
+
+                    b.Property<DateTimeOffset>("AttemptedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("attempted_at");
+
+                    b.Property<Guid?>("BankPaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bank_payment_id");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<string>("PaymentUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("payment_url");
+
+                    b.Property<DateTimeOffset>("PspTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("psp_timestamp");
+
+                    b.Property<Guid>("PspTransactionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("psp_transaction_id");
+
+                    b.Property<string>("Stan")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character(6)")
+                        .HasColumnName("stan")
+                        .IsFixedLength();
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payment_attempts");
+
+                    b.HasIndex("PspTransactionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payment_attempts_psp_transaction_id");
+
+                    b.HasIndex("Stan", "PspTimestamp")
+                        .HasDatabaseName("ix_payment_attempts_stan_psp_timestamp");
+
+                    b.ToTable("payment_attempts", (string)null);
+                });
+
             modelBuilder.Entity("Psp.Api.Domain.PaymentMethod", b =>
                 {
                     b.Property<int>("Id")
@@ -296,6 +364,10 @@ namespace Psp.Api.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("AcquirerTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("acquirer_timestamp");
+
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
@@ -320,6 +392,11 @@ namespace Psp.Api.Migrations
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
+
+                    b.Property<string>("GlobalTransactionId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("global_transaction_id");
 
                     b.Property<Guid>("MerchantId")
                         .HasColumnType("uuid")
@@ -466,6 +543,18 @@ namespace Psp.Api.Migrations
                     b.Navigation("Merchant");
 
                     b.Navigation("PaymentMethod");
+                });
+
+            modelBuilder.Entity("Psp.Api.Domain.PaymentAttempt", b =>
+                {
+                    b.HasOne("Psp.Api.Domain.PspTransaction", "Transaction")
+                        .WithOne()
+                        .HasForeignKey("Psp.Api.Domain.PaymentAttempt", "PspTransactionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_attempts_transactions_psp_transaction_id");
+
+                    b.Navigation("Transaction");
                 });
 
             modelBuilder.Entity("Psp.Api.Domain.PspTransaction", b =>

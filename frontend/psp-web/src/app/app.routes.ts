@@ -8,6 +8,7 @@ import { adminGuard, merchantGuard } from './auth/auth.guards';
 
 export const routes: Routes = [
   { path: 'checkout/:id', component: CheckoutPage },
+  { path: 'checkout/:id/result', component: CheckoutPage },
   { path: 'admin/login', component: LoginPage, data: { role: 'SuperAdmin' } },
   { path: 'admin/merchants', component: MerchantsPage, canActivate: [adminGuard] },
   { path: 'admin', redirectTo: 'admin/merchants', pathMatch: 'full' },
