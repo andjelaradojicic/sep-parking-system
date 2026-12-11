@@ -23,6 +23,8 @@ builder.Services.AddDbContext<BankDbContext>(o =>
     o.UseNpgsql(builder.Configuration.GetConnectionString("Default"))
         .UseSnakeCaseNamingConvention());
 builder.Services.AddSingleton<CardHasher>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<PaymentRequestService>();
 
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>()!)

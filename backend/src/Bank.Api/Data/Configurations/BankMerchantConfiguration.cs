@@ -9,7 +9,7 @@ internal sealed class BankMerchantConfiguration : IEntityTypeConfiguration<BankM
     public void Configure(EntityTypeBuilder<BankMerchant> merchant)
     {
         merchant.ToTable("bank_merchants");
-        merchant.HasIndex(x => x.BankMerchantId).IsUnique();
+        merchant.HasAlternateKey(x => x.BankMerchantId).HasName("ak_bank_merchants_bank_merchant_id");
         merchant.HasOne<Account>().WithOne().HasForeignKey<BankMerchant>(x => x.AccountId)
             .OnDelete(DeleteBehavior.Restrict);
         merchant.Property(x => x.BankMerchantId).HasMaxLength(64);

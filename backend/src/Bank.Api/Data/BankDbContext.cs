@@ -8,6 +8,7 @@ public class BankDbContext(DbContextOptions<BankDbContext> options) : DbContext(
 {
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<Card> Cards => Set<Card>();
+    public DbSet<PaymentRequest> PaymentRequests => Set<PaymentRequest>();
     public DbSet<BankMerchant> BankMerchants => Set<BankMerchant>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

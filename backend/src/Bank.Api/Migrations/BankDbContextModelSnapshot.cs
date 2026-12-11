@@ -108,13 +108,12 @@ namespace Bank.Api.Migrations
                     b.HasKey("Id")
                         .HasName("pk_bank_merchants");
 
+                    b.HasAlternateKey("BankMerchantId")
+                        .HasName("ak_bank_merchants_bank_merchant_id");
+
                     b.HasIndex("AccountId")
                         .IsUnique()
                         .HasDatabaseName("ix_bank_merchants_account_id");
-
-                    b.HasIndex("BankMerchantId")
-                        .IsUnique()
-                        .HasDatabaseName("ix_bank_merchants_bank_merchant_id");
 
                     b.ToTable("bank_merchants", (string)null);
                 });
@@ -187,6 +186,95 @@ namespace Bank.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Bank.Api.Cards.PaymentRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AcquirerTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("acquirer_timestamp");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<bool>("AttemptUsed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("attempt_used");
+
+                    b.Property<string>("BankMerchantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("bank_merchant_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("GlobalTransactionId")
+                        .HasColumnType("text")
+                        .HasColumnName("global_transaction_id");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<DateTimeOffset>("PspTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("psp_timestamp");
+
+                    b.Property<string>("ReturnUrl")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("return_url");
+
+                    b.Property<string>("Stan")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character(6)")
+                        .HasColumnName("stan")
+                        .IsFixedLength();
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payment_requests");
+
+                    b.HasIndex("GlobalTransactionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payment_requests_global_transaction_id");
+
+                    b.HasIndex("PaymentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payment_requests_payment_id");
+
+                    b.HasIndex("BankMerchantId", "Stan", "PspTimestamp")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payment_requests_merchant_stan_timestamp");
+
+                    b.ToTable("payment_requests", (string)null);
+                });
+
             modelBuilder.Entity("Bank.Api.Accounts.BankMerchant", b =>
                 {
                     b.HasOne("Bank.Api.Accounts.Account", null)
@@ -205,6 +293,17 @@ namespace Bank.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_cards_accounts_account_id");
+                });
+
+            modelBuilder.Entity("Bank.Api.Cards.PaymentRequest", b =>
+                {
+                    b.HasOne("Bank.Api.Accounts.BankMerchant", null)
+                        .WithMany()
+                        .HasForeignKey("BankMerchantId")
+                        .HasPrincipalKey("BankMerchantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_requests_bank_merchants_bank_merchant_id");
                 });
 #pragma warning restore 612, 618
         }

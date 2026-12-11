@@ -33,4 +33,32 @@ Broj trgovca `ACQ-MRC-0001` služi kartičnoj integraciji. PSP seed na `origin/m
 | DinaCard | `9891000000000003` | `345` | `12/35` | Demo Kupac Dva |
 | Visa, nedovoljno za iznos veći od 5 RSD | `4000000000000002` | `456` | `12/35` | Demo Kupac Tri |
 
-Baza čuva HMAC heševe i poslednje četiri cifre PAN-a, ne pune brojeve ni CVV. Autorizacija i forma nisu deo Celine 7.
+Baza čuva HMAC heševe i poslednje četiri cifre PAN-a, ne pune brojeve ni CVV.
+
+## Payment request i kartična forma
+
+Pokreni Bank API i `bank-web` u Development okruženju. Lokalni
+`Bank:PaymentFormBaseUrl` je `https://localhost:4203/pay/`, a
+`Bank:PspReturnUrlPrefix` je `https://localhost:4202/checkout/`.
+Postavi `Bank__HmacSecret` u lokalni `.env`, sa istom vrednošću kao u PSP-u.
+
+Potpisani zahtev PSP-a za demo trgovca `ACQ-MRC-0001` vraća `paymentUrl`.
+Isti merchant, STAN i PSP timestamp vraćaju isti link, bez produženja roka.
+Forma proverava podatke samo lokalno i ne šalje PAN ili CVV. Autorizacija
+i rezervacija sredstava dolaze u Celini 9.
+
+Ponovljiv smoke test: iz foldera `backend`, uz pokrenut lokalni Bank API, izvrši
+sledeće u PowerShell-u. Test kreira tri demo payment request-a; preporučena je
+izdvojena test baza. Ne šalje kartične podatke.
+
+```powershell
+$entry = Get-Content src/Bank.Api/.env |
+    Where-Object { $_ -match '^\s*Bank__HmacSecret\s*=' } |
+    Select-Object -First 1
+if (-not $entry) { throw 'Bank__HmacSecret nije podešen.' }
+$env:BANK_SMOKE_HMAC_SECRET = ($entry -split '=', 2)[1].Trim().Trim('"').Trim("'")
+try { node --use-system-ca src/Bank.Api/smoke/payment-requests.mjs }
+finally { Remove-Item Env:BANK_SMOKE_HMAC_SECRET }
+```
+
+Ako Bank API sluša na drugom lokalnom HTTPS portu, postavi i `BANK_SMOKE_ORIGIN`.
