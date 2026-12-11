@@ -1,0 +1,70 @@
+<main class="payment">
+  @if (state() === 'loading') {
+    <p role="status">Učitavanje podataka o plaćanju…</p>
+  } @else if (state() === 'used') {
+    <h1>Link je iskorišćen</h1>
+    <p>Za novo plaćanje pokreni novu kupovinu kod trgovca.</p>
+  } @else if (state() === 'expired' || (state() === 'ready' && remaining() === 0)) {
+    <h1>Link je istekao</h1>
+    <p>Vrati se trgovcu i pokreni novu kupovinu.</p>
+  } @else if (payment(); as order) {
+    <header>
+      <h1>Plaćanje karticom</h1>
+      <span class="timer" aria-label="Preostalo vreme">{{ countdown() }}</span>
+    </header>
+    <dl class="summary">
+      <div><dt>Trgovac</dt><dd>{{ order.merchantName }}</dd></div>
+      <div><dt>Iznos za plaćanje</dt><dd class="amount">{{ formattedAmount() }}</dd></div>
+    </dl>
+    <form [formGroup]="form" (ngSubmit)="checkDetails()" novalidate>
+      <ul class="brands" aria-label="Prihvaćene kartice">
+        @for (brand of order.acceptedSchemes; track brand) {
+          <li [attr.data-brand]="brand" [class.selected]="brand === scheme()">{{ names[brand] }}</li>
+        }
+      </ul>
+      <label for="pan">Broj kartice</label>
+      <input id="pan" formControlName="pan" inputmode="numeric" autocomplete="cc-number"
+        placeholder="0000 0000 0000 0000" (input)="mask('pan', $event)"
+        [attr.aria-invalid]="form.controls.pan.touched && errors().pan" aria-describedby="pan-help" />
+      <small id="pan-help">
+        @if (form.controls.pan.touched && errors().pan) { Unesi ispravan broj prihvaćene kartice. }
+        @else if (scheme(); as detected) { {{ names[detected] }} }
+      </small>
+
+      <label for="holder">Ime na kartici</label>
+      <input id="holder" formControlName="cardHolderName" autocomplete="cc-name" maxlength="26"
+        [attr.aria-invalid]="form.controls.cardHolderName.touched && errors().cardHolderName" aria-describedby="holder-help" />
+      @if (form.controls.cardHolderName.touched && errors().cardHolderName) {
+        <small id="holder-help">Ime mora imati od 2 do 26 znakova.</small>
+      }
+
+      <div class="details">
+        <div>
+          <label for="expiry">Datum isteka</label>
+          <input id="expiry" formControlName="expiry" inputmode="numeric" autocomplete="cc-exp"
+            placeholder="MM/YY" (input)="mask('expiry', $event)"
+            [attr.aria-invalid]="form.controls.expiry.touched && errors().expiry" aria-describedby="expiry-help" />
+          @if (form.controls.expiry.touched && errors().expiry) {
+            <small id="expiry-help">Unesi MM/YY koji nije istekao.</small>
+          }
+        </div>
+        <div>
+          <label for="cvv">CVV</label>
+          <input id="cvv" type="password" formControlName="securityCode" inputmode="numeric" autocomplete="off"
+            placeholder="•••"
+            [attr.aria-invalid]="form.controls.securityCode.touched && errors().securityCode" aria-describedby="cvv-help" />
+          @if (form.controls.securityCode.touched && errors().securityCode) {
+            <small id="cvv-help">Unesi tri cifre.</small>
+          }
+        </div>
+      </div>
+      <button type="submit">Proveri podatke</button>
+      @if (checked() && valid()) {
+        <p role="status">Format podataka je ispravan. Plaćanje nije pokrenuto.</p>
+      }
+    </form>
+  } @else {
+    <h1>Link nije dostupan</h1>
+    <p>Proveri adresu ili ponovo otvori plaćanje kod trgovca.</p>
+  }
+</main>

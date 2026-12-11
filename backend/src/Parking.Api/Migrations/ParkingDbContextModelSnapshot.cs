@@ -248,7 +248,7 @@ namespace Parking.Api.Migrations
                         {
                             t.HasCheckConstraint("ck_parking_zones_currency", "currency IN ('RSD', 'EUR')");
 
-                            t.HasCheckConstraint("ck_parking_zones_duration", "min_duration_minutes > 0 AND min_duration_minutes <= max_duration_minutes\r\nAND duration_step_minutes > 0\r\nAND min_duration_minutes % NULLIF(duration_step_minutes, 0) = 0\r\nAND max_duration_minutes % NULLIF(duration_step_minutes, 0) = 0");
+                            t.HasCheckConstraint("ck_parking_zones_duration", "min_duration_minutes > 0 AND min_duration_minutes <= max_duration_minutes\nAND duration_step_minutes > 0\nAND min_duration_minutes % NULLIF(duration_step_minutes, 0) = 0\nAND max_duration_minutes % NULLIF(duration_step_minutes, 0) = 0");
 
                             t.HasCheckConstraint("ck_parking_zones_price", "price_per_hour > 0");
                         });
@@ -285,7 +285,7 @@ namespace Parking.Api.Migrations
                         new
                         {
                             Id = new Guid("e859e3ca-0e77-44f8-9204-ad8b60fe3d7c"),
-                            BillingEndTime = new TimeOnly(23, 0, 0),
+                            BillingEndTime = new TimeOnly(1, 0, 0),
                             BillingStartTime = new TimeOnly(6, 0, 0),
                             Currency = "EUR",
                             Description = "Demo garaža sa cenom u evrima.",
