@@ -74,6 +74,7 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AdminService>();
 builder.Services.AddScoped<MerchantService>();
 builder.Services.AddScoped<TransactionCompletion>();
+builder.Services.AddScoped<BankNotificationService>();
 builder.Services.AddHostedService<TransactionExpiryJob>();
 
 builder.Services.AddHttpClient(MerchantNotificationSender.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(10))
