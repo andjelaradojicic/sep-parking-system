@@ -17,6 +17,7 @@ public class Merchant
     public string? NotificationUrl { get; set; }
     public string? NotificationSecretEncrypted { get; set; }
 
+    public string? BankMerchantId { get; set; }
     public string? BankAccountNumber { get; set; }
     public string? RecipientName { get; set; }
 

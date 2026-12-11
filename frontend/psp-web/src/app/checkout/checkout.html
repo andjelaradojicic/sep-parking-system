@@ -36,23 +36,25 @@
             </dl>
             <p class="waiting" role="status">Waiting for the payment to be confirmed…</p>
           </section>
+        } @else if (waitingForBank()) {
+          <p class="waiting" role="status">Waiting for the bank to confirm the card payment…</p>
         } @else {
           <h2>Choose a payment method</h2>
           <div class="methods">
             @for (method of c.availableMethods; track method.code) {
               <button
                 type="button"
-                [disabled]="!isEnabled(method) || qrLoading()"
+                [disabled]="!isEnabled(method) || starting()"
                 [title]="isEnabled(method) ? '' : 'Coming soon'"
                 (click)="choose(method)">
                 {{ method.name }}
               </button>
             }
           </div>
-          @if (qrLoading()) {
-            <p class="loading" role="status">Creating the QR code…</p>
+          @if (starting(); as message) {
+            <p class="loading" role="status">{{ message }}</p>
           }
-          @if (qrError(); as message) {
+          @if (startError(); as message) {
             <p class="message" role="alert">{{ message }}</p>
           }
         }

@@ -19,6 +19,9 @@ public class PspTransaction
     public PspTransactionStatus Status { get; set; }
     public string? PaymentMethod { get; set; }
 
+    public string? GlobalTransactionId { get; set; }
+    public DateTimeOffset? AcquirerTimestamp { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
     public DateTimeOffset ExpiresAt { get; set; }
