@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Bank.Api.Cards;
 using Bank.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,7 +11,9 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<BankDbContext>(o =>
-    o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+    o.UseNpgsql(builder.Configuration.GetConnectionString("Default"))
+        .UseSnakeCaseNamingConvention());
+builder.Services.AddSingleton<CardHasher>();
 
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>()!)
@@ -23,6 +26,12 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<BankDbContext>();
+    var cardHasher = scope.ServiceProvider.GetRequiredService<CardHasher>();
+    await db.Database.MigrateAsync();
+    await BankDemoSeeder.SeedAsync(db, cardHasher);
 }
 
 app.UseHttpsRedirection();
