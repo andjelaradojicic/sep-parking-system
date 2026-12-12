@@ -10,7 +10,8 @@ namespace Psp.Api.Data;
 public static class DbSeeder
 {
     private const string ParkingMerchantId = "MRC-PARKING-01";
-    private const string ParkingBankAccount = "845000000040484987";
+    private const string ParkingBankAccount = "999000000000000151";
+    private const string PreviousParkingBankAccount = "845000000040484987";
     private const string ParkingBankMerchantId = "ACQ-MRC-0001";
     private const string ParkingRecipientName = "Parking Novi Sad";
     private const string ParkingNotificationUrl = "https://localhost:7001/api/payments/psp-notification";
@@ -50,7 +51,8 @@ public static class DbSeeder
                 existing.MustChangePassword = true;
             }
             existing.BankMerchantId ??= ParkingBankMerchantId;
-            existing.BankAccountNumber ??= ParkingBankAccount;
+            if (existing.BankAccountNumber is null or PreviousParkingBankAccount)
+                existing.BankAccountNumber = ParkingBankAccount;
             existing.RecipientName ??= ParkingRecipientName;
             existing.NotificationUrl ??= ParkingNotificationUrl;
             existing.NotificationSecretEncrypted ??= secrets.Protect(Required(config, "Seed:ParkingNotificationSecret"));

@@ -48,6 +48,10 @@ namespace Bank.Api.Migrations
                         .HasColumnName("currency")
                         .IsFixedLength();
 
+                    b.Property<Guid?>("OwnerCustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_customer_id");
+
                     b.Property<string>("OwnerName")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -71,6 +75,9 @@ namespace Bank.Api.Migrations
                     b.HasIndex("AccountNumber")
                         .IsUnique()
                         .HasDatabaseName("ix_accounts_account_number");
+
+                    b.HasIndex("OwnerCustomerId")
+                        .HasDatabaseName("ix_accounts_owner_customer_id");
 
                     b.ToTable("accounts", null, t =>
                         {
@@ -275,6 +282,118 @@ namespace Bank.Api.Migrations
                     b.ToTable("payment_requests", (string)null);
                 });
 
+            modelBuilder.Entity("Bank.Api.Mobile.BankCustomer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("full_name");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("password_hash");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("username");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bank_customers");
+
+                    b.HasIndex("Username")
+                        .IsUnique()
+                        .HasDatabaseName("ix_bank_customers_username");
+
+                    b.ToTable("bank_customers", (string)null);
+                });
+
+            modelBuilder.Entity("Bank.Api.Mobile.QrPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AcquirerTimestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("acquirer_timestamp");
+
+                    b.Property<decimal>("AmountRsd")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount_rsd");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("GlobalTransactionId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("global_transaction_id");
+
+                    b.Property<Guid>("PayerAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payer_account_id");
+
+                    b.Property<string>("RecipientAccountNumber")
+                        .IsRequired()
+                        .HasMaxLength(18)
+                        .HasColumnType("character(18)")
+                        .HasColumnName("recipient_account_number")
+                        .IsFixedLength();
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasColumnName("reference");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_qr_payments");
+
+                    b.HasIndex("GlobalTransactionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_qr_payments_global_transaction_id");
+
+                    b.HasIndex("PayerAccountId")
+                        .HasDatabaseName("ix_qr_payments_payer_account_id");
+
+                    b.HasIndex("Reference")
+                        .IsUnique()
+                        .HasDatabaseName("ix_qr_payments_reference");
+
+                    b.ToTable("qr_payments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_qr_payments_amount", "amount_rsd > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Bank.Api.Accounts.Account", b =>
+                {
+                    b.HasOne("Bank.Api.Mobile.BankCustomer", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerCustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_accounts_bank_customers_owner_customer_id");
+                });
+
             modelBuilder.Entity("Bank.Api.Accounts.BankMerchant", b =>
                 {
                     b.HasOne("Bank.Api.Accounts.Account", null)
@@ -304,6 +423,16 @@ namespace Bank.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_payment_requests_bank_merchants_bank_merchant_id");
+                });
+
+            modelBuilder.Entity("Bank.Api.Mobile.QrPayment", b =>
+                {
+                    b.HasOne("Bank.Api.Accounts.Account", null)
+                        .WithMany()
+                        .HasForeignKey("PayerAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_qr_payments_accounts_payer_account_id");
                 });
 #pragma warning restore 612, 618
         }
