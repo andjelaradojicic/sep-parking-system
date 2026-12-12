@@ -22,7 +22,26 @@ U Development okruženju API primenjuje migracije i dodaje demo podatke ako nedo
 | Demo Kupac Dva | `999000000000000345` | 15.000 RSD |
 | Demo Kupac Tri | `999000000000000442` | 5 RSD |
 
-Kartični tok koristi ID trgovca `ACQ-MRC-0001`. QR uplata koristi broj računa primaoca; pre probe QR uplate proveri da li je PSP trgovac podešen na demo račun prodavca iz tabele. Mobilne korisnike ova celina ne kreira.
+Kartični tok koristi ID trgovca `ACQ-MRC-0001`. QR uplata koristi broj računa primaoca; PSP seed postavlja trgovca Parking Novi Sad na demo račun prodavca iz tabele.
+
+## Mobilna banka
+
+Bank API pri pokretanju traži i ova dva ključa u lokalnom `.env` (vrednosti su lokalne, ne idu u repo):
+
+```
+Jwt__SigningKey=<dugačka nasumična vrednost>
+Seed__MobilePassword=<lozinka za demo mobilne korisnike>
+```
+
+U Development okruženju API kreira tri mobilna korisnika, svakog sa lozinkom iz `Seed__MobilePassword`:
+
+| Korisničko ime | Račun |
+|---|---|
+| `kupac1` | Demo Kupac Jedan, `999000000000000248` |
+| `kupac2` | Demo Kupac Dva, `999000000000000345` |
+| `kupac3` | Demo Kupac Tri, `999000000000000442` |
+
+`POST /api/mobile/auth/login` vraća JWT; `GET /api/mobile/accounts/me` sa tim tokenom vraća račun i stanje prijavljenog korisnika. U Scalar-u token unesi u polje Bearer.
 
 ## Kartice
 

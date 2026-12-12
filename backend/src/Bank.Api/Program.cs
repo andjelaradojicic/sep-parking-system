@@ -1,7 +1,12 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Bank.Api.Cards;
 using Bank.Api.Data;
 using Bank.Api.ExchangeRates;
+using Bank.Api.Mobile;
+using Bank.Api.OpenApi;
 using DotNetEnv.Configuration;
 using Scalar.AspNetCore;
 using Sep.Shared.Errors;
@@ -17,7 +22,7 @@ builder.Configuration.AddDotNetEnv(
 builder.Services.AddControllers();
 builder.Services.AddSepProblemDetails();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(o => o.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 builder.Services.AddDbContext<BankDbContext>(o =>
     o.UseNpgsql(builder.Configuration.GetConnectionString("Default"))
@@ -25,6 +30,23 @@ builder.Services.AddDbContext<BankDbContext>(o =>
 builder.Services.AddSingleton<CardHasher>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<PaymentRequestService>();
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =>
+    {
+        o.MapInboundClaims = false;
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = MobileTokenService.SigningKey(builder.Configuration),
+            NameClaimType = "name",
+            ClockSkew = TimeSpan.FromSeconds(30),
+        };
+    });
+builder.Services.AddSingleton<IPasswordHasher<BankCustomer>, PasswordHasher<BankCustomer>>();
+builder.Services.AddSingleton<MobileTokenService>();
+builder.Services.AddScoped<MobileAccountService>();
 
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>()!)
@@ -54,12 +76,15 @@ if (app.Environment.IsDevelopment())
     var cardHasher = scope.ServiceProvider.GetRequiredService<CardHasher>();
     await db.Database.MigrateAsync();
     await BankDemoSeeder.SeedAsync(db, cardHasher);
+    await MobileDemoSeeder.SeedAsync(db,
+        scope.ServiceProvider.GetRequiredService<IPasswordHasher<BankCustomer>>(), app.Configuration);
 }
 
 app.UseHttpsRedirection();
 
 app.UseCors();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
