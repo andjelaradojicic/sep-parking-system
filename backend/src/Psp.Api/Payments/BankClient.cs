@@ -24,6 +24,13 @@ public record BankPaymentStatus(
     decimal Amount,
     string Currency);
 
+public record BankQrPaymentStatus(
+    string Reference,
+    string Status,
+    string? GlobalTransactionId,
+    DateTimeOffset? AcquirerTimestamp,
+    decimal AmountRsd);
+
 public class BankClient(HttpClient http)
 {
     public async Task<BankPaymentRequestResponse> CreatePaymentRequestAsync(BankPaymentRequest request,
@@ -82,6 +89,30 @@ public class BankClient(HttpClient http)
         {
             return await http.GetFromJsonAsync<BankExchangeRate>($"api/exchange-rates/{currency}", ct)
                 ?? throw new DomainException(502, "UPSTREAM_UNAVAILABLE", "Bank returned an empty exchange rate.");
+        }
+        catch (HttpRequestException)
+        {
+            throw new DomainException(502, "UPSTREAM_UNAVAILABLE", "Bank is unavailable.");
+        }
+        catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new DomainException(502, "UPSTREAM_UNAVAILABLE", "Bank did not respond in time.");
+        }
+    }
+
+    public async Task<BankQrPaymentStatus?> GetQrPaymentStatusAsync(string reference, CancellationToken ct)
+    {
+        try
+        {
+            using var response = await http.GetAsync($"api/qr-payments/{Uri.EscapeDataString(reference)}", ct);
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                return null;
+            if (!response.IsSuccessStatusCode)
+                throw new DomainException(502, "UPSTREAM_UNAVAILABLE",
+                    $"Bank rejected the QR status query (HTTP {(int)response.StatusCode}).");
+
+            return await response.Content.ReadFromJsonAsync<BankQrPaymentStatus>(ct)
+                ?? throw new DomainException(502, "UPSTREAM_UNAVAILABLE", "Bank returned an empty QR payment status.");
         }
         catch (HttpRequestException)
         {

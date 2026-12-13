@@ -18,6 +18,18 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
+    },
+    "lan": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Kestrel__Endpoints__Local__Url": "https://localhost:7003",
+        "Kestrel__Endpoints__Lan__Url": "https://0.0.0.0:7443",
+        "Kestrel__Endpoints__Lan__Certificate__Path": "../../../frontend/.cert/lan.pem",
+        "Kestrel__Endpoints__Lan__Certificate__KeyPath": "../../../frontend/.cert/lan.key"
+      }
     }
   }
 }

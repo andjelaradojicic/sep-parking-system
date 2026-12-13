@@ -24,7 +24,7 @@ docker compose --profile tools up -d
 
 Pre prvog pokretanja podesiti connection stringove prema odeljku **Baze**. Za PSP kopirati i `backend/src/Psp.Api/.env.example` u `backend/src/Psp.Api/.env` (putanje su iz korena repoa) i popuniti lokalne vrednosti za seed i JWT.
 
-Za Bank API jednom podesiti lokalni `Bank:CardHashKey` prema [uputstvu za banku](backend/src/Bank.Api/README.md). Za Parking API podesiti `Jwt:SigningKey` prema [uputstvu za Parking](frontend/parking-web/README.md#registracija-i-prijava-kt1).
+Za Bank API kopirati `backend/src/Bank.Api/.env.example` u `backend/src/Bank.Api/.env` (`Bank__HmacSecret` isti kao u PSP-u, `Jwt__SigningKey`, `Seed__MobilePassword` za demo korisnike mobilne banke) i jednom podesiti lokalni `Bank:CardHashKey` prema [uputstvu za banku](backend/src/Bank.Api/README.md). Za Parking API podesiti `Jwt:SigningKey` prema [uputstvu za Parking](frontend/parking-web/README.md#registracija-i-prijava-kt1).
 
 ```cmd
 dotnet build Sep.slnx && for %p in (Parking.Api Psp.Api Bank.Api) do start "%p" cmd /k "dotnet run --no-build --project src\%p --launch-profile https"
@@ -43,11 +43,11 @@ dotnet dev-certs https --export-path .cert/localhost.pem --format Pem --no-passw
 Instalirati zavisnosti iz zaključanih verzija (iz foldera `frontend`, u CMD-u):
 
 ```cmd
-for %p in (parking-web psp-web bank-web) do npm ci --prefix %p
+for %p in (parking-web psp-web bank-web buyer-bank-mobile) do npm ci --prefix %p
 ```
 
 ```cmd
-for %p in (parking-web psp-web bank-web) do start "%p" cmd /k "cd %p && npx ng serve"
+for %p in (parking-web psp-web bank-web buyer-bank-mobile) do start "%p" cmd /k "cd %p && npx ng serve"
 ```
 
 ## Adrese
@@ -60,12 +60,44 @@ for %p in (parking-web psp-web bank-web) do start "%p" cmd /k "cd %p && npx ng s
 | parking-web | https://localhost:4201 |                       |
 | psp-web     | https://localhost:4202 |                       |
 | bank-web    | https://localhost:4203 |                       |
+| buyer-bank-mobile | https://localhost:8100 |                 |
+| Bank.Api, profil `lan` (telefon) | https://&lt;IP računara&gt;:7443 | |
 | pgAdmin     |                        | http://localhost:5050 |
 
 ### Provera pokretanja
 
 - Otvoriti `https://localhost:7001/api/health`, `https://localhost:7002/api/health` i `https://localhost:7003/api/health`. Svaki endpoint treba da vrati `"database": true`.
 - `https://localhost:4201/zones` prikazuje parking zone, a `https://localhost:4203` prikazuje odgovor Bank API-ja. PSP više nema health ekran: `https://localhost:4202/admin/login` prikazuje formu za prijavu, a stanje baze proverava se na PSP API-ju.
+
+### Mobilna aplikacija na telefonu (`buyer-bank-mobile`)
+
+U pregledaču radi kao ostali frontend-i (`https://localhost:8100`). Za Android telefon u istoj Wi-Fi mreži:
+
+1. Preduslovi: Android Studio sa Gradle JDK 21 (Settings → Build Tools → Gradle → Gradle JDK). Telefon mora imati Android 8.0 ili noviji.
+2. Sertifikat za IP računara (`ipconfig` → Wi-Fi IPv4), jednom, iz foldera `frontend/.cert` u Git Bash-u (zameniti `192.168.1.13`):
+
+   ```bash
+   MSYS_NO_PATHCONV=1 openssl req -x509 -newkey rsa:2048 -nodes -keyout lan-ca.key -out lan-ca.pem -days 730 -subj "/CN=SEP Dev LAN CA" -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign"
+   MSYS_NO_PATHCONV=1 openssl req -newkey rsa:2048 -nodes -keyout lan.key -out lan.csr -subj "/CN=192.168.1.13"
+   printf "subjectAltName=IP:192.168.1.13,DNS:localhost\nbasicConstraints=CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n" > lan.ext
+   openssl x509 -req -in lan.csr -CA lan-ca.pem -CAkey lan-ca.key -CAcreateserial -out lan.pem -days 397 -extfile lan.ext
+   openssl x509 -in lan-ca.pem -outform der -out lan-ca.crt
+   ```
+
+3. Na telefonu instalirati `lan-ca.crt`: Settings → Security → Encryption & credentials → Install a certificate → CA certificate. Samo debug build aplikacije veruje ovom CA.
+4. Bank API pokrenuti sa profilom `lan` (sluša i na `https://localhost:7003` i na `https://0.0.0.0:7443`) i u Windows Firewall-u dozvoliti port 7443. Provera sa telefona: `https://<IP>:7443/api/health`.
+
+   ```cmd
+   dotnet run --project src\Bank.Api --launch-profile lan
+   ```
+
+5. Upisati IP u `frontend/buyer-bank-mobile/src/environments/environment.lan.ts`, pa iz foldera `frontend/buyer-bank-mobile`:
+
+   ```cmd
+   npx ng build --configuration production,lan && npx cap sync android && npx cap open android
+   ```
+
+6. U Android Studio-u povezati telefon (USB debugging) i pokrenuti **Run**. Demo korisnici: `kupac1`, `kupac2`, `kupac3`, lozinka iz `Seed__MobilePassword`.
 
 ## Baze
 

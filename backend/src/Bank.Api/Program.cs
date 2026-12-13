@@ -10,6 +10,7 @@ using Bank.Api.OpenApi;
 using DotNetEnv.Configuration;
 using Scalar.AspNetCore;
 using Sep.Shared.Errors;
+using Sep.Shared.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,6 +48,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddSingleton<IPasswordHasher<BankCustomer>, PasswordHasher<BankCustomer>>();
 builder.Services.AddSingleton<MobileTokenService>();
 builder.Services.AddScoped<MobileAccountService>();
+builder.Services.AddScoped<QrPaymentService>();
+builder.Services.AddSingleton<QrNotificationSender>();
+builder.Services.AddHttpClient(QrNotificationSender.HttpClientName, c =>
+    {
+        c.BaseAddress = new Uri(builder.Configuration["Psp:BaseUrl"]!);
+        c.Timeout = TimeSpan.FromSeconds(10);
+    })
+    .AddHttpMessageHandler(() => new HmacSigningHandler(_ => builder.Configuration["Bank:HmacSecret"]
+        ?? throw new InvalidOperationException("Bank:HmacSecret not found in the .env file of Bank.Api.")));
 
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>()!)

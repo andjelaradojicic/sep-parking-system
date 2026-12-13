@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Buyer Bank</string>
+    <string name="title_activity_main">Buyer Bank</string>
+    <string name="package_name">rs.ftn.sep.buyerbank</string>
+    <string name="custom_url_scheme">rs.ftn.sep.buyerbank</string>
+</resources>

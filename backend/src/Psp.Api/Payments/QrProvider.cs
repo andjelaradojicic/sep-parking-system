@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using Microsoft.EntityFrameworkCore;
 using Psp.Api.Data;
 using Psp.Api.Domain;
 using QRCoder;
@@ -55,8 +56,30 @@ public class QrProvider(PspDbContext db, BankClient bank) : IPaymentMethodProvid
         return new StartPaymentResult { QrPayload = payload, QrImageBase64 = ToPngBase64(payload) };
     }
 
-    public Task<ProviderStatus> QueryStatusAsync(PspTransaction transaction, CancellationToken ct) =>
-        Task.FromResult(ProviderStatus.Pending);
+    public async Task<ProviderStatus> QueryStatusAsync(PspTransaction transaction, CancellationToken ct)
+    {
+        var qr = await db.QrPayments.FirstOrDefaultAsync(q => q.PspTransactionId == transaction.Id, ct);
+        if (qr is null)
+            return ProviderStatus.NotFound;
+
+        var bankStatus = await bank.GetQrPaymentStatusAsync(qr.Reference, ct);
+        var status = bankStatus?.Status switch
+        {
+            "APPROVED" => ProviderStatus.Approved,
+            "DECLINED" or "REJECTED_BY_USER" => ProviderStatus.Declined,
+            _ => ProviderStatus.Pending,
+        };
+
+        if (status == ProviderStatus.Approved && bankStatus!.AmountRsd != qr.AmountRsd)
+            status = ProviderStatus.Error;
+
+        if (bankStatus is not null && status != ProviderStatus.Pending)
+        {
+            transaction.GlobalTransactionId = bankStatus.GlobalTransactionId;
+            transaction.AcquirerTimestamp = bankStatus.AcquirerTimestamp;
+        }
+        return status;
+    }
 
     public static string ToPngBase64(string payload)
     {
