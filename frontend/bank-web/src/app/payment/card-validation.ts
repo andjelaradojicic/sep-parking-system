@@ -22,5 +22,5 @@ export function isLuhnValid(pan: string): boolean {
 export function isExpiryValid(expiry: string, today = new Date()): boolean {
   if (!/^(0[1-9]|1[0-2])\/[0-9]{2}$/.test(expiry)) return false;
   const [month, year] = expiry.split('/').map(Number);
-  return (2000 + year) * 12 + month >= today.getFullYear() * 12 + today.getMonth() + 1;
+  return (2000 + year) * 12 + month >= today.getUTCFullYear() * 12 + today.getUTCMonth() + 1;
 }

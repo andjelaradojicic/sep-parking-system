@@ -7,7 +7,7 @@ namespace Bank.Api.Controllers;
 [ApiController]
 [Route("api/payment-requests")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class PaymentRequestsController(PaymentRequestService payments) : ControllerBase
+public sealed class PaymentRequestsController(PaymentRequestService payments, CardPaymentService authorization) : ControllerBase
 {
     [HttpPost]
     [RequireHmac("Bank:HmacSecret")]
@@ -29,4 +29,11 @@ public sealed class PaymentRequestsController(PaymentRequestService payments) : 
     [ProducesResponseType(StatusCodes.Status410Gone)]
     public Task<PaymentFormResponse> GetForm(Guid paymentId, CancellationToken ct) =>
         payments.GetFormAsync(paymentId, ct);
+
+    [HttpPost("{paymentId:guid}/pay")]
+    [RequestSizeLimit(4096)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status410Gone)]
+    public Task<CardPaymentResponse> Pay(Guid paymentId, CardPaymentInput input, CancellationToken ct) =>
+        authorization.PayAsync(paymentId, input, ct);
 }

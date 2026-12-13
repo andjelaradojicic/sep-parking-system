@@ -89,6 +89,53 @@ namespace Bank.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Bank.Api.Accounts.AccountMovement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("GlobalTransactionId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("global_transaction_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_account_movements");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_account_movements_account_id");
+
+                    b.HasIndex("GlobalTransactionId", "AccountId", "Type")
+                        .IsUnique()
+                        .HasDatabaseName("ix_account_movements_global_transaction_id_account_id_type");
+
+                    b.ToTable("account_movements", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_account_movements_amount", "(type = 'RESERVATION' AND amount < 0) OR (type = 'CREDIT' AND amount > 0)");
+                        });
+                });
+
             modelBuilder.Entity("Bank.Api.Accounts.BankMerchant", b =>
                 {
                     b.Property<Guid>("Id")
@@ -209,6 +256,11 @@ namespace Bank.Api.Migrations
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("amount");
 
+                    b.Property<decimal?>("AmountRsd")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount_rsd");
+
                     b.Property<bool>("AttemptUsed")
                         .HasColumnType("boolean")
                         .HasColumnName("attempt_used");
@@ -218,6 +270,17 @@ namespace Bank.Api.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
                         .HasColumnName("bank_merchant_id");
+
+                    b.Property<string>("CardLast4")
+                        .HasMaxLength(4)
+                        .HasColumnType("character(4)")
+                        .HasColumnName("card_last4")
+                        .IsFixedLength();
+
+                    b.Property<string>("CardScheme")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("card_scheme");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -230,6 +293,16 @@ namespace Bank.Api.Migrations
                         .HasColumnName("currency")
                         .IsFixedLength();
 
+                    b.Property<string>("DeclineReason")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("decline_reason");
+
+                    b.Property<decimal?>("ExchangeRate")
+                        .HasPrecision(18, 8)
+                        .HasColumnType("numeric(18,8)")
+                        .HasColumnName("exchange_rate");
+
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
@@ -237,6 +310,14 @@ namespace Bank.Api.Migrations
                     b.Property<string>("GlobalTransactionId")
                         .HasColumnType("text")
                         .HasColumnName("global_transaction_id");
+
+                    b.Property<int>("NotificationAttempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("notification_attempts");
+
+                    b.Property<DateTimeOffset?>("NotificationDueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("notification_due_at");
 
                     b.Property<Guid>("PaymentId")
                         .HasColumnType("uuid")
@@ -270,6 +351,10 @@ namespace Bank.Api.Migrations
                     b.HasIndex("GlobalTransactionId")
                         .IsUnique()
                         .HasDatabaseName("ix_payment_requests_global_transaction_id");
+
+                    b.HasIndex("NotificationDueAt")
+                        .HasDatabaseName("ix_payment_requests_notification_due_at")
+                        .HasFilter("notification_due_at IS NOT NULL");
 
                     b.HasIndex("PaymentId")
                         .IsUnique()
@@ -392,6 +477,16 @@ namespace Bank.Api.Migrations
                         .HasForeignKey("OwnerCustomerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_accounts_bank_customers_owner_customer_id");
+                });
+
+            modelBuilder.Entity("Bank.Api.Accounts.AccountMovement", b =>
+                {
+                    b.HasOne("Bank.Api.Accounts.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_movements_accounts_account_id");
                 });
 
             modelBuilder.Entity("Bank.Api.Accounts.BankMerchant", b =>
