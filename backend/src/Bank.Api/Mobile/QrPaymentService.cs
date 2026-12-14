@@ -1,3 +1,4 @@
+using Bank.Api.Accounts;
 using Bank.Api.Data;
 using Bank.Api.Data.Configurations;
 using Microsoft.EntityFrameworkCore;
@@ -38,9 +39,11 @@ public sealed class QrPaymentService(BankDbContext db, TimeProvider clock, QrNot
             var recipient = await db.Accounts.SingleAsync(x => x.AccountNumber == qr.Account, ct);
             payer.Balance -= qr.AmountRsd;
             recipient.Balance += qr.AmountRsd;
-            // TODO: add account_movements entries here once AccountMovements table exists.
             globalTransactionId = $"GTX-{Guid.NewGuid()}";
             acquirerTimestamp = clock.GetUtcNow();
+            db.AccountMovements.AddRange(
+                Movement(payer.Id, -qr.AmountRsd, AccountMovementType.DEBIT, globalTransactionId, acquirerTimestamp.Value),
+                Movement(recipient.Id, qr.AmountRsd, AccountMovementType.CREDIT, globalTransactionId, acquirerTimestamp.Value));
         }
 
         var payment = new QrPayment
@@ -100,4 +103,15 @@ public sealed class QrPaymentService(BankDbContext db, TimeProvider clock, QrNot
 
     private static DomainException AlreadyPaid() =>
         new(409, "QR_ALREADY_PAID", "This QR code has already been processed.");
+
+    private static AccountMovement Movement(Guid accountId, decimal amount, AccountMovementType type,
+        string globalTransactionId, DateTimeOffset createdAt) => new()
+    {
+        Id = Guid.NewGuid(),
+        AccountId = accountId,
+        Amount = amount,
+        Type = type,
+        GlobalTransactionId = globalTransactionId,
+        CreatedAt = createdAt
+    };
 }
