@@ -1,6 +1,6 @@
 namespace Bank.Api.Accounts;
 
-public enum AccountMovementType { RESERVATION, CREDIT }
+public enum AccountMovementType { RESERVATION, DEBIT, CREDIT }
 
 public sealed class AccountMovement
 {

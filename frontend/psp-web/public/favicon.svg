@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- card -->
+  <rect x="10" y="18" width="44" height="28" rx="4" fill="#8e7cc3" stroke="#1f3a5f" stroke-width="3"/>
+  <rect x="10" y="25" width="44" height="5" fill="#1f3a5f"/>
+  <rect x="16" y="36" width="12" height="4" rx="1" fill="#f4c542"/>
+  <!-- top arrow (right) -->
+  <path d="M18 10 H44 M38 5 L44 10 L38 15" fill="none" stroke="#1f3a5f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- bottom arrow (left) -->
+  <path d="M46 54 H20 M26 49 L20 54 L26 59" fill="none" stroke="#1f3a5f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

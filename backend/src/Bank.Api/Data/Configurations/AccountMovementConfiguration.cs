@@ -9,7 +9,7 @@ internal sealed class AccountMovementConfiguration : IEntityTypeConfiguration<Ac
     public void Configure(EntityTypeBuilder<AccountMovement> movement)
     {
         movement.ToTable("account_movements", t => t.HasCheckConstraint("ck_account_movements_amount",
-            "(type = 'RESERVATION' AND amount < 0) OR (type = 'CREDIT' AND amount > 0)"));
+            "(type IN ('RESERVATION', 'DEBIT') AND amount < 0) OR (type = 'CREDIT' AND amount > 0)"));
         movement.HasOne<Account>().WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Restrict);
         movement.Property(x => x.Amount).HasPrecision(18, 2);
         movement.Property(x => x.Type).HasConversion<string>().HasMaxLength(16);

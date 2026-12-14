@@ -132,7 +132,7 @@ namespace Bank.Api.Migrations
 
                     b.ToTable("account_movements", null, t =>
                         {
-                            t.HasCheckConstraint("ck_account_movements_amount", "(type = 'RESERVATION' AND amount < 0) OR (type = 'CREDIT' AND amount > 0)");
+                            t.HasCheckConstraint("ck_account_movements_amount", "(type IN ('RESERVATION', 'DEBIT') AND amount < 0) OR (type = 'CREDIT' AND amount > 0)");
                         });
                 });
 
