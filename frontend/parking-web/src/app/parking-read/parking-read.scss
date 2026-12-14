@@ -1,0 +1,36 @@
+.read-header, .pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}
+
+.read-header { justify-content: space-between; }
+.read-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+.read-card, .history-table {
+  background: white;
+  border: 1px solid #dce6ee;
+  border-radius: .75rem;
+}
+
+.read-card { padding: 1rem 1.25rem; }
+h2 { margin-top: 0; font-size: 1.2rem; }
+.read-summary { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; }
+dt, small { color: #486371; }
+dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.countdown { font-variant-numeric: tabular-nums; }
+[role='alert'] { color: #a72432; }
+.pagination { margin-top: 1rem; }
+
+.history-table { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .75rem; text-align: left; vertical-align: top; }
+th { background: #e7f1f7; }
+td { border-top: 1px solid #dce6ee; }
+td small { display: block; }
+.amount { white-space: nowrap; }

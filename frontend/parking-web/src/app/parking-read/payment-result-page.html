@@ -1,0 +1,36 @@
+<h1>Rezultat plaćanja</h1>
+
+@if (result(); as order) {
+  <section class="read-card">
+    <h2>{{ labels[order.status] }}</h2>
+    <dl class="read-summary">
+      <div><dt>Nalog</dt><dd>{{ order.merchantOrderId }}</dd></div>
+      <div><dt>Iznos</dt><dd>{{ amount(order.amountDecimal, order.currency) }}</dd></div>
+      @if (order.paymentMethod) {
+        <div><dt>Metod plaćanja</dt><dd>{{ method(order.paymentMethod) }}</dd></div>
+      }
+    </dl>
+    @if (order.status === 'PAID') {
+      <a routerLink="/sessions">Pogledaj aktivne sesije</a>
+    } @else if (order.status === 'PENDING_PAYMENT') {
+      <p>{{ remoteHint() }}</p>
+    } @else {
+      <a routerLink="/purchase">Pokreni novu kupovinu</a>
+    }
+  </section>
+}
+
+@if (issue() === 'missing') {
+  <p role="alert">Link ne sadrži ispravan broj parking naloga.</p>
+} @else if (issue() === 'not-found') {
+  <p role="alert">Nalog nije pronađen na tvom računu.</p>
+} @else if (issue() === 'unavailable') {
+  <p role="alert">Trenutno ne možemo da proverimo stanje naloga.</p>
+}
+
+@if (checking()) {
+  <p role="status">Provera stanja je u toku…</p>
+} @else if (result()?.status === 'PENDING_PAYMENT' || issue() === 'unavailable') {
+  <button type="button" (click)="retry()">Proveri ponovo</button>
+}
+<p><a routerLink="/history">Istorija parkiranja</a></p>

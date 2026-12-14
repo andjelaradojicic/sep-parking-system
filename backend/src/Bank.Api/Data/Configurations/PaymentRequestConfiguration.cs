@@ -22,5 +22,11 @@ internal sealed class PaymentRequestConfiguration : IEntityTypeConfiguration<Pay
         request.Property(x => x.Amount).HasPrecision(18, 2);
         request.Property(x => x.Currency).HasMaxLength(3).IsFixedLength();
         request.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
+        request.Property(x => x.AmountRsd).HasPrecision(18, 2);
+        request.Property(x => x.ExchangeRate).HasPrecision(18, 8);
+        request.Property(x => x.CardLast4).HasMaxLength(4).IsFixedLength();
+        request.Property(x => x.CardScheme).HasConversion<string>().HasMaxLength(16);
+        request.Property(x => x.DeclineReason).HasMaxLength(40);
+        request.HasIndex(x => x.NotificationDueAt).HasFilter("notification_due_at IS NOT NULL");
     }
 }

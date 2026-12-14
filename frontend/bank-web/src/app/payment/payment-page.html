@@ -16,7 +16,7 @@
       <div><dt>Trgovac</dt><dd>{{ order.merchantName }}</dd></div>
       <div><dt>Iznos za plaćanje</dt><dd class="amount">{{ formattedAmount() }}</dd></div>
     </dl>
-    <form [formGroup]="form" (ngSubmit)="checkDetails()" novalidate>
+    <form [formGroup]="form" (ngSubmit)="pay()" novalidate>
       <ul class="brands" aria-label="Prihvaćene kartice">
         @for (brand of order.acceptedSchemes; track brand) {
           <li [attr.data-brand]="brand" [class.selected]="brand === scheme()">{{ names[brand] }}</li>
@@ -58,9 +58,9 @@
           }
         </div>
       </div>
-      <button type="submit">Proveri podatke</button>
-      @if (checked() && valid()) {
-        <p role="status">Format podataka je ispravan. Plaćanje nije pokrenuto.</p>
+      <button type="submit" [disabled]="pending()">{{ pending() ? 'Plaćanje je u toku…' : 'Plati' }}</button>
+      @if (submitError()) {
+        <p role="alert">{{ submitError() }}</p>
       }
     </form>
   } @else {

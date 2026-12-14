@@ -8,6 +8,7 @@ namespace Bank.Api.Data;
 public class BankDbContext(DbContextOptions<BankDbContext> options) : DbContext(options)
 {
     public DbSet<Account> Accounts => Set<Account>();
+    public DbSet<AccountMovement> AccountMovements => Set<AccountMovement>();
     public DbSet<Card> Cards => Set<Card>();
     public DbSet<PaymentRequest> PaymentRequests => Set<PaymentRequest>();
     public DbSet<BankMerchant> BankMerchants => Set<BankMerchant>();

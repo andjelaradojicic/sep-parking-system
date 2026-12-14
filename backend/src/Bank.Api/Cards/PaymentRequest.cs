@@ -21,4 +21,11 @@ public sealed class PaymentRequest
     public bool AttemptUsed { get; set; }
     public string? GlobalTransactionId { get; set; }
     public DateTimeOffset? AcquirerTimestamp { get; set; }
+    public decimal? AmountRsd { get; set; }
+    public decimal? ExchangeRate { get; set; }
+    public string? CardLast4 { get; set; }
+    public CardScheme? CardScheme { get; set; }
+    public string? DeclineReason { get; set; }
+    public DateTimeOffset? NotificationDueAt { get; set; }
+    public int NotificationAttempts { get; set; }
 }

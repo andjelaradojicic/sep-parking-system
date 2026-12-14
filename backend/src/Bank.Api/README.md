@@ -63,8 +63,15 @@ Postavi `Bank__HmacSecret` u lokalni `.env`, sa istom vrednošću kao u PSP-u.
 
 Na PSP checkout-u demo trgovca Parking Novi Sad izaberi **Platna kartica**. PSP u pozadini šalje potpisani zahtev za `ACQ-MRC-0001` i preusmerava na vraćeni `paymentUrl`.
 Ponovljen zahtev sa istim trgovcem, STAN-om, timestamp-om i podacima vraća isti link, bez produženja roka.
-Forma proverava podatke samo lokalno i ne šalje PAN ili CVV. Autorizacija
-i rezervacija sredstava dolaze u Celini 9.
+Klik na **Plati** pokreće proveru formata i autorizaciju u simuliranoj banci.
+Neispravan format ne troši pokušaj. Ispravno formatiran zahtev ima samo jedan
+pokušaj, bez obzira na ishod. Za odobren zahtev banka rezerviše iznos u RSD
+i beleži rezervaciju u `account_movements`. Lokalna forma ne šalje iznos.
+
+Posle odluke forma vraća kupca na PSP checkout rezultat. Bank API koristi
+`Psp:BaseUrl` i `Bank__HmacSecret` za dostavu potpisanog ishoda. Pri mrežnoj
+grešci ili privremenom HTTP odgovoru dostava se ponavlja iz podataka u bazi,
+najviše pet puta nakon prvog pokušaja. PAN i CVV nisu deo notifikacije.
 
 Ponovljiv smoke test: iz foldera `backend`, uz pokrenut lokalni Bank API, izvrši
 sledeće u PowerShell-u. Test kreira tri demo payment request-a; preporučena je

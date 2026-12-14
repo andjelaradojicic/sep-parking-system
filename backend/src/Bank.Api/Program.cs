@@ -31,6 +31,9 @@ builder.Services.AddDbContext<BankDbContext>(o =>
 builder.Services.AddSingleton<CardHasher>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<PaymentRequestService>();
+builder.Services.AddScoped<CardPaymentService>();
+builder.Services.AddSingleton<CardNotificationSender>();
+builder.Services.AddHostedService<CardPaymentExpiryWorker>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
