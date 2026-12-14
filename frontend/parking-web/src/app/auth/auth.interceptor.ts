@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
+import { paymentReturnUrl } from './payment-return';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const api = `${environment.apiUrl}/api/`;
@@ -15,14 +16,18 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
   const token = auth.accessToken();
-  if (!token) return next(request);
+  const protectedParkingRequest = request.url.startsWith(`${api}parking/`);
+  const outgoing = token ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : request;
 
-  return next(request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })).pipe(
+  return next(outgoing).pipe(
     tap({
       error: (error: unknown) => {
-        if (error instanceof HttpErrorResponse && error.status === 401 && auth.session()?.accessToken === token) {
+        const currentToken = auth.session()?.accessToken;
+        const expiredLocally = !token && !currentToken && protectedParkingRequest;
+        const rejectedCurrentToken = !!token && currentToken === token;
+        if (error instanceof HttpErrorResponse && error.status === 401 && (expiredLocally || rejectedCurrentToken)) {
           auth.clearSession();
-          void router.navigate(['/login']);
+          void router.navigate(['/login'], { queryParams: { returnUrl: paymentReturnUrl(router.url) } });
         }
       }
     })

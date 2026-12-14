@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
 import { requireAuth } from './auth/auth.guard';
 import { AuthPage } from './auth/auth-page';
-import { ParkingPage } from './parking-page';
 import { PurchasePage } from './purchase/purchase-page';
+import { ActiveSessionsPage } from './parking-read/active-sessions-page';
+import { HistoryPage } from './parking-read/history-page';
+import { PaymentResultPage } from './parking-read/payment-result-page';
 import { VehiclesPage } from './vehicles/vehicles-page';
 import { ZonesPage } from './zones/zones-page';
 
@@ -17,11 +19,12 @@ export const routes: Routes = [
     children: [
       { path: 'vehicles', component: VehiclesPage },
       { path: 'purchase', component: PurchasePage },
-      { path: 'sessions', component: ParkingPage, data: { title: 'Aktivne sesije' } },
-      { path: 'history', component: ParkingPage, data: { title: 'Istorija parkiranja' } },
-      { path: 'payment/success', component: ParkingPage, data: { title: 'Rezultat plaćanja' } },
-      { path: 'payment/failed', component: ParkingPage, data: { title: 'Rezultat plaćanja' } },
-      { path: 'payment/error', component: ParkingPage, data: { title: 'Rezultat plaćanja' } }
+      { path: 'sessions', component: ActiveSessionsPage },
+      { path: 'history', component: HistoryPage },
+      { path: 'payment/result', component: PaymentResultPage },
+      { path: 'payment/success', component: PaymentResultPage },
+      { path: 'payment/failed', component: PaymentResultPage },
+      { path: 'payment/error', component: PaymentResultPage }
     ]
   },
   { path: '**', redirectTo: 'zones' }

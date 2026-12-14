@@ -1,0 +1,27 @@
+<div class="read-header">
+  <h1>Aktivne sesije</h1>
+  <button type="button" (click)="load()" [disabled]="loading()">Osveži</button>
+</div>
+@if (loading()) {
+  <p role="status">Učitavanje parking sesija…</p>
+}
+@if (failed()) {
+  <p role="alert">Trenutno ne možemo da osvežimo parking sesije.</p>
+}
+<div class="read-grid">
+  @for (session of sessions(); track session.id) {
+    <section class="read-card">
+      <h2>{{ session.zoneName }}</h2>
+      <p>{{ session.registrationNumber }}</p>
+      <dl class="read-summary">
+        <div><dt>Ističe</dt><dd>{{ formatTime(session.expiresAt) }}</dd></div>
+        <div><dt>Preostalo vreme</dt><dd class="countdown">{{ countdown(session.left) }}</dd></div>
+      </dl>
+    </section>
+  } @empty {
+    @if (!loading() && !failed()) {
+      <p>Nemaš aktivnih parking sesija. <a routerLink="/purchase">Kupi parking</a></p>
+    }
+  }
+</div>
+<p><a routerLink="/history">Istorija parkiranja</a></p>

@@ -76,7 +76,7 @@ Pokreni Angular iz foldera `frontend/parking-web` sa `npm start` i otvori
 `/sessions` dostupan. Posle odjave direktan odlazak na `/sessions` vodi na prijavu.
 Na `/zones` se bez prijave vide aktivne zone i pravila, a na `/vehicles`
 prijavljeni korisnik upravlja svojim vozilima.
-Sesije, istorija i rezultat plaćanja za sada imaju samo rute.
+Na `/sessions` su aktivne sesije sa odbrojavanjem, a na `/history` nalozi i plaćanja od najnovijeg. Posle povratka sa PSP-a rezultat se učitava sa Parking API-ja. PSP status prikazuje se odvojeno i sam ne aktivira sesiju.
 
 ## Parking nalog i PSP checkout
 

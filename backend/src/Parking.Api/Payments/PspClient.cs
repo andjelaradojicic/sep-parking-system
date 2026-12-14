@@ -9,25 +9,15 @@ public sealed record PspCreateTransactionRequest(
 
 public sealed record PspCreateTransactionResponse(Guid TransactionId, string Status, string CheckoutUrl);
 
+public sealed record PspTransactionDetails(Guid TransactionId, string MerchantOrderId, string Status,
+    decimal Amount, string Currency, string? PaymentMethod);
+
 public sealed class PspClient(HttpClient http, IConfiguration config)
 {
     public async Task<PspCreateTransactionResponse> CreateAsync(PspCreateTransactionRequest order, CancellationToken ct)
     {
-        var merchantId = config["Psp:MerchantId"];
-        var apiKey = config["Psp:ApiKey"];
-        if (!TryHttpsUrl(config["Psp:BaseUrl"], out var baseUrl) ||
-            string.IsNullOrWhiteSpace(merchantId) || string.IsNullOrWhiteSpace(apiKey))
-        {
-            throw new DomainException(StatusCodes.Status502BadGateway, "PSP_CONFIGURATION_ERROR",
-                "PSP integracija nije podešena (Psp:BaseUrl, Psp:MerchantId i Psp:ApiKey).");
-        }
-
-        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(baseUrl!, "/api/transactions"))
-        {
-            Content = JsonContent.Create(order)
-        };
-        request.Headers.Add("X-Merchant-Id", merchantId);
-        request.Headers.Add("X-Api-Key", apiKey);
+        using var request = CreateRequest(HttpMethod.Post, "/api/transactions");
+        request.Content = JsonContent.Create(order);
 
         try
         {
@@ -62,6 +52,44 @@ public sealed class PspClient(HttpClient http, IConfiguration config)
         {
             throw Unavailable();
         }
+    }
+
+    public async Task<PspTransactionDetails> GetAsync(Guid transactionId, CancellationToken ct)
+    {
+        using var request = CreateRequest(HttpMethod.Get, $"/api/transactions/{transactionId:D}");
+        try
+        {
+            using var response = await http.SendAsync(request, ct);
+            if (response.StatusCode != HttpStatusCode.OK)
+                throw Unavailable();
+
+            var details = await response.Content.ReadFromJsonAsync<PspTransactionDetails>(cancellationToken: ct);
+            if (details is null || details.TransactionId != transactionId ||
+                details.Status is not ("CREATED" or "PENDING" or "SUCCEEDED" or "FAILED" or "ERROR" or "EXPIRED"))
+                throw Unavailable();
+
+            return details;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or NotSupportedException ||
+            ex is OperationCanceledException && !ct.IsCancellationRequested)
+        {
+            throw Unavailable();
+        }
+    }
+
+    private HttpRequestMessage CreateRequest(HttpMethod method, string path)
+    {
+        var merchantId = config["Psp:MerchantId"];
+        var apiKey = config["Psp:ApiKey"];
+        if (!TryHttpsUrl(config["Psp:BaseUrl"], out var baseUrl) ||
+            string.IsNullOrWhiteSpace(merchantId) || string.IsNullOrWhiteSpace(apiKey))
+            throw new DomainException(StatusCodes.Status502BadGateway, "PSP_CONFIGURATION_ERROR",
+                "PSP integracija nije podešena (Psp:BaseUrl, Psp:MerchantId i Psp:ApiKey).");
+
+        var request = new HttpRequestMessage(method, new Uri(baseUrl!, path));
+        request.Headers.Add("X-Merchant-Id", merchantId);
+        request.Headers.Add("X-Api-Key", apiKey);
+        return request;
     }
 
     private static bool TryHttpsUrl(string? value, out Uri? url) =>

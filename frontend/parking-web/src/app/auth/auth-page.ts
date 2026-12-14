@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize, Observable } from 'rxjs';
 import { AuthService } from './auth.service';
+import { paymentReturnUrl } from './payment-return';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
@@ -39,7 +40,8 @@ export class AuthPage {
         if (this.register) {
           void this.router.navigate(['/login'], { queryParams: { registered: '1' }, replaceUrl: true });
         } else {
-          void this.router.navigate(['/zones'], { replaceUrl: true });
+          const returnUrl = paymentReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
+          void this.router.navigateByUrl(returnUrl ?? '/zones', { replaceUrl: true });
         }
       },
       error: (error: HttpErrorResponse) => {

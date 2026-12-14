@@ -1,0 +1,40 @@
+<h1>Istorija parkiranja</h1>
+@if (loading()) {
+  <p role="status">Učitavanje istorije…</p>
+}
+@if (failed()) {
+  <p role="alert">Trenutno ne možemo da učitamo istoriju.</p>
+  <button type="button" (click)="load(history()?.page ?? 1)">Učitaj ponovo</button>
+}
+@if (history(); as historyPage) {
+  @if (historyPage.items.length) {
+    <div class="history-table">
+      <table aria-label="Parking nalozi i plaćanja">
+        <thead><tr><th scope="col">Nalog i vreme</th><th scope="col">Zona i vozilo</th><th scope="col">Iznos</th><th scope="col">Plaćanje</th></tr></thead>
+        <tbody>
+          @for (order of historyPage.items; track order.merchantOrderId) {
+            <tr>
+              <td>
+                <a routerLink="/payment/result" [queryParams]="{ orderId: order.merchantOrderId }">{{ order.merchantOrderId }}</a>
+                <small>{{ time(order.createdAt) }}</small>
+              </td>
+              <td>{{ order.zoneName }}<small>{{ order.registrationNumber }} · {{ order.durationMinutes }} min</small></td>
+              <td class="amount">{{ amount(order.amountDecimal, order.currency) }}</td>
+              <td>{{ labels[order.status] }}<small>{{ method(order.paymentMethod) }}</small></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p>{{ historyPage.page === 1 ? 'Nemaš parking naloge.' : 'Na ovoj stranici nema naloga.' }}</p>
+  }
+  @if (historyPage.page > 1 || historyPage.hasMore) {
+    <nav class="pagination" aria-label="Strane istorije">
+      <button type="button" (click)="load(historyPage.page - 1)" [disabled]="loading() || historyPage.page === 1">Prethodna</button>
+      <span>Strana {{ historyPage.page }}</span>
+      <button type="button" (click)="load(historyPage.page + 1)" [disabled]="loading() || !historyPage.hasMore">Sledeća</button>
+    </nav>
+  }
+}
+<p><a routerLink="/sessions">Aktivne sesije</a></p>
