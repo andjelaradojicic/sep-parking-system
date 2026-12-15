@@ -32,8 +32,8 @@
         <input name="errorUrl" type="url" [(ngModel)]="urls.errorUrl" required placeholder="https://" />
       </label>
       <label>
-        Notification URL (optional)
-        <input name="notificationUrl" type="url" [(ngModel)]="urls.notificationUrl" placeholder="https://" />
+        Notification URL
+        <input name="notificationUrl" type="url" [(ngModel)]="urls.notificationUrl" required placeholder="https://" />
       </label>
       @if (urlsError(); as message) {
         <p class="error">{{ message }}</p>
@@ -41,7 +41,7 @@
       @if (urlsSaved()) {
         <p class="saved">Saved.</p>
       }
-      <button type="submit" class="primary" [disabled]="!urls.successUrl || !urls.failedUrl || !urls.errorUrl">
+      <button type="submit" class="primary" [disabled]="!urls.successUrl || !urls.failedUrl || !urls.errorUrl || !urls.notificationUrl">
         Save URLs
       </button>
     </form>

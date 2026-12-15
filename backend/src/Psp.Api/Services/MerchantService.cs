@@ -18,8 +18,7 @@ public class MerchantService(PspDbContext db)
         CheckHttpsUrl(errors, "successUrl", request.SuccessUrl);
         CheckHttpsUrl(errors, "failedUrl", request.FailedUrl);
         CheckHttpsUrl(errors, "errorUrl", request.ErrorUrl);
-        if (!string.IsNullOrWhiteSpace(request.NotificationUrl))
-            CheckHttpsUrl(errors, "notificationUrl", request.NotificationUrl);
+        CheckHttpsUrl(errors, "notificationUrl", request.NotificationUrl ?? "");
         if (errors.Count > 0)
             throw new DomainException(400, "VALIDATION_FAILED", "Request validation failed.", errors);
 
@@ -27,7 +26,7 @@ public class MerchantService(PspDbContext db)
         merchant.SuccessUrl = request.SuccessUrl.Trim();
         merchant.FailedUrl = request.FailedUrl.Trim();
         merchant.ErrorUrl = request.ErrorUrl.Trim();
-        merchant.NotificationUrl = string.IsNullOrWhiteSpace(request.NotificationUrl) ? null : request.NotificationUrl.Trim();
+        merchant.NotificationUrl = request.NotificationUrl!.Trim();
         await db.SaveChangesAsync(ct);
         return ToProfile(merchant);
     }

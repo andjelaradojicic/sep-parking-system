@@ -54,7 +54,9 @@ import { Account, BankApiService } from '../bank-api.service';
             <ion-card-title>{{ a.available | number: '1.2-2' }} {{ a.currency }}</ion-card-title>
           </ion-card-header>
           <ion-card-content>
-            Available balance. Balance: {{ a.balance | number: '1.2-2' }} {{ a.currency }}
+            <p>Available to spend</p>
+            <p>Account balance: {{ a.balance | number: '1.2-2' }} {{ a.currency }}</p>
+            <p>Reserved by card payments: {{ a.balance - a.available | number: '1.2-2' }} {{ a.currency }}</p>
           </ion-card-content>
         </ion-card>
       } @else if (error()) {

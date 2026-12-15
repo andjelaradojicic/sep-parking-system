@@ -9,7 +9,7 @@ import { AuthService } from '../auth/auth.service';
     <main class="page narrow">
       <section class="panel">
         <h1>Payment Service Provider</h1>
-        <p>Merchants accept card and IPS QR payments through one integration; buyers are redirected here from the merchant's checkout.</p>
+       
         @if (dashboard(); as link) {
           <a class="action primary" [routerLink]="link">Continue to dashboard</a>
         } @else {
